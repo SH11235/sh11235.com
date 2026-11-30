@@ -10,6 +10,8 @@ ogImage: /images/denryusen7-og.jpg
 
 ![第7回世界将棋AI電竜戦本戦 3位の表彰状](./images/denryusen7-award-3rd.jpg)
 
+![第7回世界将棋AI電竜戦本戦 3位のメダル](./images/denryusen7-medal-closeup.jpg)
+
 大会で使った評価関数と、大会の探索パラメータを組み込んだエンジンを BOOTH で販売しています（詳しくは記事の後半の「[評価関数とエンジンの販売](#評価関数とエンジンの販売)」）。
 
 ## 結果
@@ -382,6 +384,10 @@ https://x.com/naginagisasub/status/2122179231522422854
 全部やるしかない。
 
 対局評価は自分なりにやっている型が出来たのでまとまった記事にしようかなと思います。
+
+![3位のメダルの表](./images/denryusen7-medal-front.jpg)
+
+![3位のメダルの裏の刻印（文部科学大臣杯 第7回世界将棋AI電竜戦本戦 第3位 ラム将棋 2026年11月15日）](./images/denryusen7-medal-back.jpg)
 
 ## 付録: マシントラブルの 23局
 
