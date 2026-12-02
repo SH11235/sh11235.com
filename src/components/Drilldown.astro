@@ -2,16 +2,17 @@
 // ドリルダウン相関図。データ定義とスプリング遷移は script 内 (vanilla JS / SVG)。
 ---
 <div class="dd">
-  <div class="crumb" id="crumb"></div>
+  <nav class="crumb" id="crumb" aria-label="相関図の階層"></nav>
+  <p class="diagram-help">▸ で内訳、＋ で説明を開く<span>。図は左右にスクロールできます</span>。</p>
   <div class="ddscroll">
-  <svg id="stage" viewBox="0 30 980 470" role="img" aria-label="ソフトウェア相関図: 全体 → rshogi crates → tools パイプライン">
+  <svg id="stage" viewBox="0 30 980 470" role="group" aria-label="ソフトウェア相関図">
     <defs>
       <marker id="tp" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1.5 L8 5 L2 8.5" fill="none" stroke="#6f695f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></marker>
       <marker id="tps" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1.5 L8 5 L2 8.5" fill="none" stroke="#B33A2B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></marker>
     </defs>
   </svg>
   </div>
-  <div class="pop" id="pop" inert role="dialog" aria-modal="false">
+  <div class="pop" id="pop" inert role="dialog" aria-labelledby="popT">
     <button class="x" id="popX" aria-label="閉じる">✕</button>
     <h4 id="popT"></h4>
     <div class="sub" id="popS"></div>
@@ -165,7 +166,7 @@ const levelGs = LEVELS.map((L, li) => {
         if (e4) e4.stopPropagation();
         if (n.back != null) nav(n.back, null);
         else if (n.exp != null) nav(n.exp, { x: n.x, y: n.y });
-        else showPop(n);
+        else showPop(n, ng);
       };
       ng.addEventListener('click', go);
       ng.addEventListener('keydown', e3 => { if (e3.key === 'Enter' || e3.key === ' ') { e3.preventDefault(); go(); } });
@@ -293,11 +294,23 @@ const INFO = {
              url:'https://github.com/SH11235/rshogi/tree/main/crates/rshogi-core' },
   fg:      { t:'floodgate', s:'wdoor.c.u-tokyo.ac.jp',
              d:'外部のコンピュータ将棋レーティング対局場。rshogi は csa-client 経由で参加する。',
-             url:'http://wdoor.c.u-tokyo.ac.jp/shogi/floodgate.html' },
+             url:'https://wdoor.c.u-tokyo.ac.jp/shogi/' },
 };
 const pop = document.getElementById('pop');
 let popOpen = false;
-function showPop(n) {
+let popTrigger;
+function positionPop() {
+  const wrap = svg.closest('.dd').getBoundingClientRect();
+  const node = popTrigger.getBoundingClientRect();
+  const x = node.left - wrap.left + node.width / 2;
+  const y = node.top - wrap.top + node.height / 2;
+  const left = x > wrap.width / 2;
+  pop.style.setProperty('--pop-x', Math.max(0, Math.min(wrap.width - pop.offsetWidth, left ? x - pop.offsetWidth - 16 : x + 22)) + 'px');
+  pop.style.setProperty('--pop-y', Math.max(0, Math.min(wrap.height - pop.offsetHeight, y - 40)) + 'px');
+  pop.style.setProperty('--pop-origin', left ? '100% 22%' : '0% 22%');
+}
+new ResizeObserver(() => { if (popOpen) positionPop(); }).observe(svg.closest('.dd'));
+function showPop(n, trigger) {
   const inf = INFO[n.info]; if (!inf) return;
   document.getElementById('popT').textContent = inf.t;
   document.getElementById('popS').textContent = inf.s;
@@ -305,41 +318,39 @@ function showPop(n) {
   const lk = document.getElementById('popL');
   lk.textContent = inf.url.replace(/^https?:\/\//, '') + ' ↗';
   lk.href = inf.url;
-  if (matchMedia('(max-width: 720px)').matches) {
-    // モバイル: 錨止めせずボトムシートで開く
-    pop.classList.add('sheet');
-    pop.style.left = pop.style.top = '';
-    pop.style.transformOrigin = '50% 100%';
-  } else {
-    // クリック元の画面座標に錨止め (右側のノードは左に開く)
-    pop.classList.remove('sheet');
-    const r = svg.getBoundingClientRect(), wrapR = svg.parentElement.getBoundingClientRect();
-    const sx = r.left - wrapR.left + n.x / 980 * r.width;
-    const sy = r.top - wrapR.top + (n.y - 30) / 470 * r.height;
-    const left = n.x > 560;
-    pop.style.left = (left ? sx - 316 : sx + 22) + 'px';
-    pop.style.top = Math.max(8, sy - 40) + 'px';
-    pop.style.transformOrigin = left ? '100% 22%' : '0% 22%';
-  }
+  popTrigger = trigger;
+  positionPop();
   pop.inert = false;
   pop.classList.add('on');
   pop.style.opacity = 1; pop.style.transform = 'scale(1)';
   popOpen = true;
+  document.getElementById('popX').focus({ preventScroll: true });
 }
-function hidePop() {
+function hidePop(restore = false) {
   if (!popOpen) return;
   pop.inert = true;
   pop.classList.remove('on');
   pop.style.opacity = 0; pop.style.transform = 'scale(.62)';
   popOpen = false;
+  if (restore) popTrigger?.focus({ preventScroll: true });
 }
-document.getElementById('popX').addEventListener('click', hidePop);
+document.getElementById('popX').addEventListener('click', () => hidePop(true));
+pop.addEventListener('focusout', event => {
+  if (event.relatedTarget && !pop.contains(event.relatedTarget)) hidePop();
+});
 document.addEventListener('click', e5 => { if (popOpen && !pop.contains(e5.target)) hidePop(); });
-document.addEventListener('keydown', e6 => { if (e6.key !== 'Escape') return; if (popOpen) hidePop(); else if (cur > 0) nav(cur - 1, null); });
+document.addEventListener('keydown', e6 => { if (e6.key !== 'Escape' || !svg.closest('.dd').contains(e6.target)) return; if (popOpen) hidePop(true); else if (cur > 0) nav(cur - 1, null); });
 pop.addEventListener('click', e7 => e7.stopPropagation());
+
+function positionDiagram() {
+  const drill = LEVELS[cur].nodes.find(node => node.exp != null);
+  const scroller = svg.parentElement;
+  scroller.scrollLeft = drill ? (drill.x / 980) * svg.clientWidth - scroller.clientWidth / 2 : 0;
+}
 
 function nav(target, originPt) {
   if (target === cur) return;
+  const focusCrumb = svg.closest('.dd').contains(document.activeElement);
   hidePop();
   const down = target > cur;                       // 深く潜る方向か
   const now = performance.now();
@@ -366,6 +377,15 @@ function nav(target, originPt) {
   }
   cur = target;
   renderCrumb();
+  if (focusCrumb) {
+    crumbEl.querySelector('.cur').focus({ preventScroll: true });
+    crumbEl.scrollIntoView({ block: 'nearest' });
+  }
+  for (const [index, level] of levelGs.entries()) {
+    level.g.setAttribute('aria-hidden', String(index !== cur));
+    level.g.querySelectorAll('[role="button"]').forEach(node => node.setAttribute('tabindex', index === cur ? '0' : '-1'));
+  }
+  positionDiagram();
   const hash = ['', '#rshogi', '#rshogi-tools'][target];
   if (location.hash !== hash) history.pushState(null, '', hash || location.pathname.split('#')[0]);
 }
@@ -410,14 +430,15 @@ function renderCrumb() {
   let html = '';
   for (let i = 0; i <= (cur === 0 ? 0 : cur); i++) {
     if (i > 0) html += '<span class="sep">›</span>';
-    html += i === cur ? `<span class="cur">${names[i]}</span>` : `<button type="button" data-lv="${i}">${names[i]}</button>`;
+    html += i === cur ? `<span class="cur" aria-current="step" tabindex="-1">${names[i]}</span>` : `<button type="button" data-lv="${i}">${names[i]}</button>`;
   }
-  crumbEl.innerHTML = cur === 0 ? '' : html;
+  crumbEl.innerHTML = html;
   crumbEl.querySelectorAll('button').forEach(button => button.addEventListener('click', () => nav(+button.dataset.lv, null)));
 }
 
 renderCrumb();
 if (location.hash === '#rshogi') nav(1, null);
 else if (location.hash === '#rshogi-tools') nav(2, null);
+else positionDiagram();
 requestAnimationFrame(frame);
 </script>
