@@ -1,42 +1,49 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const articles = (await getCollection('articles'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
 ---
-<Base title="SH11235" description="将棋にまつわるソフトウェアを Rust で自作しています。将棋エンジン rshogi、CSA 対局サーバー、将棋アプリ ラム将棋、NNUE 学習ツール tatara など。">
-
-<div class="home">
-  <h1>SH11235</h1>
-  <p class="lead">将棋にまつわるソフトウェアを Rust で自作しています。</p>
-  <!-- （user: 自己紹介・スタンスなど温度感のある段落をここに） -->
-
-  <nav class="doors">
-    <a class="door main" href="/shogi/">
-      <span class="dt">将棋ソフトウェア</span>
-      <span class="dd2">エンジン・対局サーバー・GUI・NNUE 学習ツールの相関図</span>
-    </a>
-    <a class="door" href="/articles/">
-      <span class="dt">記事</span>
-      <span class="dd2">開発の記録</span>
-    </a>
-    <a class="door" href="https://github.com/SH11235">
-      <span class="dt">GitHub</span>
-      <span class="dd2">github.com/SH11235</span>
-    </a>
-  </nav>
-</div>
-
+<Base title="SH11235" description="将棋にまつわるソフトウェアを Rust で自作しています。ブラウザー対局、NNUE の学習結果、開発記事を公開しています。">
+  <main class="home">
+    <h1>SH11235</h1>
+    <p class="lead">将棋にまつわるソフトウェアを Rust で自作しています。</p>
+    <nav class="projects" aria-label="将棋のプロジェクト">
+      <a href="https://ramu-shogi.sh11235.com/play">
+        <strong>ブラウザーで将棋を指す</strong><span>ラム将棋</span>
+      </a>
+      <a href="https://nnue-lab.sh11235.com/t/sh11235">
+        <strong>NNUE の学習結果を見る</strong><span>nnue-lab</span>
+      </a>
+      <a href="/shogi/">
+        <strong>将棋ソフトの相関図を見る</strong><span>エンジン・対局サーバー・学習ツールの関係</span>
+      </a>
+    </nav>
+    <section aria-labelledby="latest">
+      <h2 id="latest">最近の記事</h2>
+      <ul>
+        {articles.map(article => <li><a href={`/articles/${article.id}/`}>{article.data.title}</a></li>)}
+      </ul>
+      <a href="/articles/">記事一覧へ</a>
+    </section>
+  </main>
 </Base>
 
 <style>
-  .home { max-width: 720px; margin: 0 auto; padding: 72px clamp(20px, 5.5vw, 44px) 90px; text-align: center; }
-  .home h1 { font-family: var(--mincho); font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 600; letter-spacing: .14em; }
-  .home .lead { font-size: .9rem; color: #45403A; margin-top: 14px; }
-  .doors { margin-top: 48px; display: grid; gap: 16px; text-align: left; }
-  .door { display: block; border: 1px solid var(--faint); padding: 18px 22px; text-decoration: none; transition: border-color .15s ease-out; }
-  .door:hover { border-color: var(--shu); }
-  .door:active { transform: scale(.985); }
-  .door.main { border-color: var(--ink); }
-  .door .dt { font-family: var(--mincho); font-size: 17px; letter-spacing: .1em; font-weight: 600; display: block; }
-  .door:hover .dt { color: var(--shu); }
-  .door .dd2 { font-family: var(--mono); font-size: 11px; color: var(--mute); display: block; margin-top: 4px; }
-  @media (prefers-reduced-motion: reduce) { .door { transition: none; } .door:active { transform: none; } }
+  .home { max-width: 760px; margin: 0 auto; padding: clamp(32px, 5vw, 64px) clamp(20px, 5vw, 44px); }
+  h1, h2, strong { font-family: var(--mincho); font-weight: 600; }
+  h1 { font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: .12em; }
+  .lead { margin: 10px 0 30px; }
+  .projects { display: grid; border-top: 1px solid var(--ink); }
+  .projects a { display: grid; gap: 4px; position: relative; padding: 14px 36px 14px 0; border-bottom: 1px solid var(--faint); text-decoration: none; }
+  .projects a::after { content: '→'; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); color: var(--shu); }
+  .projects a:hover strong { color: var(--shu); }
+  strong { font-size: 1.12rem; }
+  .projects span { color: var(--mute); font-size: .84rem; }
+  section { margin-top: 36px; }
+  h2 { font-size: 1.3rem; }
+  ul { list-style: none; padding: 0; margin: 10px 0; }
+  li a, section > a { display: inline-block; padding: 5px 0; text-underline-offset: .2em; }
 </style>

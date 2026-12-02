@@ -136,6 +136,11 @@ header.site nav a {
     margin-left: 0;
   }
 }
+@media (max-width: 360px) {
+  header.site {
+    padding-inline: 12px;
+  }
+}
 header.site nav a:hover,
 header.site nav a:focus-visible {
   color: var(--ink);
@@ -357,8 +362,32 @@ section.apps h2 {
 .article-nav a:hover {
   color: var(--shu);
 }
-.prose p > img:only-child {
+.image-zoom {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
   cursor: zoom-in;
+}
+.image-zoom img {
+  display: block;
+}
+.image-zoom::after {
+  content: "拡大";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  border-radius: 3px;
+  padding: 2px 6px;
+  background: rgba(20, 17, 14, 0.82);
+  color: white;
+  font: 12px/1.4 sans-serif;
+}
+.image-zoom:focus-visible {
+  outline: 2px solid var(--shu);
+  outline-offset: 3px;
 }
 #lightbox {
   /* reset の `* { margin: 0 }` が UA の dialog 中央寄せ (margin: auto) を潰すため明示 */
@@ -376,10 +405,24 @@ section.apps h2 {
 #lightbox::backdrop {
   background: rgba(20, 17, 14, 0.82);
 }
+.lightbox-close {
+  display: block;
+  margin: 0 0 4px auto;
+  border: 0;
+  border-radius: 3px;
+  padding: 6px 12px;
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+}
+.lightbox-close:focus-visible {
+  outline: 2px solid var(--shu);
+  outline-offset: -3px;
+}
 #lightbox img {
   display: block;
   max-width: 96vw;
-  max-height: 92vh;
+  max-height: calc(96vh - 40px);
   width: auto;
   height: auto;
   cursor: zoom-out;
@@ -594,15 +637,18 @@ footer a:hover {
   height: auto;
 }
 .crumb {
-  /* 図の viewBox 左上は全レベルで空くため、行を占有せず svg に重ねる。
-     top を負にして stage の余白帯へ逃がし、図との間隔を確保する */
-  position: absolute;
-  top: -12px;
-  left: 4px;
-  z-index: 2;
+  scroll-margin-top: 6rem;
   font-family: var(--mincho);
   font-size: 14px;
   letter-spacing: 0.08em;
+}
+.diagram-help {
+  margin: 4px 0 8px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.diagram-help span {
+  display: none;
 }
 .crumb button {
   color: var(--mute);
@@ -618,7 +664,7 @@ footer a:hover {
 .crumb button:hover {
   color: var(--shu);
 }
-.crumb button:focus-visible {
+.crumb :focus-visible {
   outline: 2px solid var(--shu);
   outline-offset: 3px;
 }
@@ -760,27 +806,24 @@ footer a:hover {
 }
 
 /* 概要 popover (クリック元に錨止め) */
-.pop.sheet {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  width: auto;
-  max-height: 60svh;
-  overflow-y: auto;
-}
-@media (max-width: 720px) {
+@media (max-width: 1020px) {
+  .diagram-help span {
+    display: inline;
+  }
   /* 図はモバイルでは横パン (縮めると文字が読めないため) */
   .ddscroll {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
   .ddscroll svg {
-    min-width: 640px;
+    min-width: 920px;
   }
 }
 .pop {
   position: absolute;
+  left: var(--pop-x, 0);
+  top: var(--pop-y, 0);
+  transform-origin: var(--pop-origin, center);
   z-index: 10;
   width: 300px;
   background: var(--paper);
@@ -802,6 +845,7 @@ footer a:hover {
   transition-delay: 0s;
 }
 .pop h4 {
+  padding-right: 28px;
   font-family: var(--mincho);
   font-size: 17px;
   letter-spacing: 0.08em;
@@ -833,6 +877,8 @@ footer a:hover {
   position: absolute;
   top: 8px;
   right: 12px;
+  min-width: 32px;
+  min-height: 32px;
   font-family: var(--mono);
   font-size: 13px;
   color: var(--mute);
@@ -842,6 +888,16 @@ footer a:hover {
 }
 .pop .x:hover {
   color: var(--ink);
+}
+@media (max-width: 1020px) {
+  .pop {
+    position: fixed;
+    inset: auto 12px 12px;
+    width: auto;
+    max-height: 60svh;
+    overflow-y: auto;
+    transform-origin: 50% 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

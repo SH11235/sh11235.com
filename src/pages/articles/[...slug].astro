@@ -49,15 +49,25 @@ const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${S
       </nav>
     )}
   </div>
-  <dialog id="lightbox"><img alt="" /></dialog>
+  <dialog id="lightbox" aria-label="画像の拡大表示">
+    <button type="button" class="lightbox-close">閉じる</button>
+    <img alt="" />
+  </dialog>
   <script>
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = lightbox?.querySelector('img');
     if (lightbox instanceof HTMLDialogElement && lightboxImg) {
       for (const img of document.querySelectorAll('.prose p > img:only-child')) {
         if (!(img instanceof HTMLImageElement)) continue;
-        img.addEventListener('click', () => {
-          lightboxImg.src = img.src;
+        const zoom = document.createElement('button');
+        zoom.type = 'button';
+        zoom.className = 'image-zoom';
+        zoom.setAttribute('aria-label', `${img.alt}を拡大`);
+        zoom.setAttribute('aria-haspopup', 'dialog');
+        img.replaceWith(zoom);
+        zoom.append(img);
+        zoom.addEventListener('click', () => {
+          lightboxImg.src = img.currentSrc || img.src;
           lightboxImg.alt = img.alt;
           lightbox.showModal();
         });
