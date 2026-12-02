@@ -539,6 +539,20 @@ section.apps h2 {
   color: #57524a;
   margin-block: 14px;
 }
+.prose .x-post {
+  margin-block: 16px;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--wood);
+}
+.x-post summary {
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+.x-post summary:focus-visible {
+  outline: 2px solid var(--shu);
+  outline-offset: 3px;
+}
 .prose blockquote.twitter-tweet {
   width: fit-content;
   margin-inline: auto;

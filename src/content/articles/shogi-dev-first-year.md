@@ -9,8 +9,7 @@ description: 約 1 年の将棋関連ソフトウェア開発の振り返りと�
 自作の将棋AIは自分はおろか将棋が強い知り合いより強くなり、先月将棋AIの対局サイトのFloodgateで試験中のアーキテクチャを試しに流したところ瞬間レート1位をとりました。
 定跡は薄いのですが上位勢ともある程度マッチしていて、先手はほぼ勝ち、後手番でも Sora_Ginko など上位にいる相手に勝つこともありました。
 
-<blockquote class="twitter-tweet"><a href="https://twitter.com/ramu_shogi/status/2074244687691759627">https://x.com/ramu_shogi/status/2074244687691759627</a></blockquote>
-<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+https://x.com/ramu_shogi/status/2074244687691759627
 
 ## 作ってきたもの
 
@@ -66,7 +65,7 @@ https://nnue-lab.sh11235.com/
 
 最近一般公開をし、誰でも実験データを登録・管理出来るようになりました。
 
-<blockquote class="twitter-tweet"><a href="https://twitter.com/ramu_shogi/status/2087150170102452604">https://x.com/ramu_shogi/status/2087150170102452604</a></blockquote>
+https://x.com/ramu_shogi/status/2087150170102452604
 
 前にやった実験が何だったか振り返りやすいのと、学習のlossやaccuracyのグラフ化をやってくれます。
 サンプル: https://nnue-lab.sh11235.com/t/sh11235/experiments/01JTNNB0ILFDD29AF43C3F1C8A
