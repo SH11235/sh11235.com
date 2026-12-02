@@ -335,6 +335,9 @@ function hidePop(restore = false) {
   if (restore) popTrigger?.focus({ preventScroll: true });
 }
 document.getElementById('popX').addEventListener('click', () => hidePop(true));
+pop.addEventListener('focusout', event => {
+  if (event.relatedTarget && !pop.contains(event.relatedTarget)) hidePop();
+});
 document.addEventListener('click', e5 => { if (popOpen && !pop.contains(e5.target)) hidePop(); });
 document.addEventListener('keydown', e6 => { if (e6.key !== 'Escape' || !svg.closest('.dd').contains(e6.target)) return; if (popOpen) hidePop(true); else if (cur > 0) nav(cur - 1, null); });
 pop.addEventListener('click', e7 => e7.stopPropagation());
