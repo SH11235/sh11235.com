@@ -1,6 +1,7 @@
 ---
 title: 将棋AI「RAMU DR7」「COCO」を ShogiHome で使う
 date: 2026-11-24
+updated: 2026-11-25
 description: BOOTH の将棋AI「RAMU DR7」「COCO」を ShogiHome に登録して、検討と対局に使う手順
 ---
 

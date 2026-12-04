@@ -16,6 +16,21 @@ const { article, newer, older } = Astro.props;
 const { Content, headings } = await render(article);
 const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
 const d = article.data.date;
+const modified = article.data.updated ?? d;
+const articleUrl = new URL(`/articles/${article.id}/`, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: article.data.title,
+  description: article.data.description ?? article.data.title,
+  datePublished: d.toISOString(),
+  dateModified: modified.toISOString(),
+  inLanguage: 'ja',
+  mainEntityOfPage: articleUrl,
+  url: articleUrl,
+  ...(article.data.ogImage && { image: new URL(article.data.ogImage, Astro.site).href }),
+  author: { '@type': 'Person', name: 'SH11235', url: 'https://sh11235.com/' },
+};
 const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 ---
 <Base
@@ -23,6 +38,9 @@ const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${S
   description={article.data.description ?? article.data.title}
   image={article.data.ogImage}
   ogType="article"
+  publishedTime={d}
+  modifiedTime={article.data.updated}
+  jsonLd={jsonLd}
 >
   <div class="article-wrap">
     <article class="prose">

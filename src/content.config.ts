@@ -7,6 +7,8 @@ const articles = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
+    // 公開後に本文を直した日。構造化データの dateModified とサイトマップの lastmod に使う
+    updated: z.coerce.date().optional(),
     description: z.string().optional(),
     ogImage: z.string().optional(),
   }),

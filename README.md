@@ -8,7 +8,7 @@ Astro の静的出力を Cloudflare Workers (static assets) で配信する。
 
 - `src/pages/index.astro` — トップ (相関図 + 一瞥カード)
 - `src/components/Drilldown.astro` — ドリルダウン相関図 (全体 → rshogi crates → tools パイプライン)。vanilla JS + SVG、スプリング遷移
-- `src/content/articles/*.md` — 記事。frontmatter (`title` / `date` / `description?`) 付き markdown を置いて push すると一覧と詳細ページが生成される
+- `src/content/articles/*.md` — 記事。frontmatter (`title` / `date` / `updated?` / `description?` / `ogImage?`) 付き markdown を置いて push すると一覧と詳細ページが生成される
 - `src/styles/global.css` — デザイントークン (胡粉白 / 墨 / 黄楊 / 朱) と全スタイル
 
 ## 開発
