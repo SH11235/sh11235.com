@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 
-const articles = (await getCollection('articles')).sort(
+const articles = (await getCollection('articles', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 const fmt = (d: Date) =>
@@ -17,6 +17,7 @@ const fmt = (d: Date) =>
         <li>
           <span class="d">{fmt(a.data.date)}</span>
           <a href={`/articles/${a.id}/`}>{a.data.title}</a>
+          {a.data.draft && <span class="draft-badge">下書き</span>}
         </li>
       ))}
     </ul>

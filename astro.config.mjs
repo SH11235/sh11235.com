@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+import { draftEditorPlugin } from "./src/markdown/draft-editor.mjs";
 import { urlEmbeds } from "./src/markdown/url-embeds.mjs";
 
 // 記事 URL → 最後に本文を直した日。content collection は config からは読めないので frontmatter を直接読む
@@ -18,6 +19,7 @@ function articleLastmods() {
         .find((line) => line.startsWith(`${key}:`))
         ?.slice(key.length + 1)
         .trim();
+    if (pick("draft") === "true") continue;
     const date = pick("updated") ?? pick("date");
     if (date) lastmods.set(`https://sh11235.com/articles/${file.slice(0, -3)}/`, new Date(date));
   }
@@ -27,6 +29,9 @@ const lastmods = articleLastmods();
 
 export default defineConfig({
   site: "https://sh11235.com",
+  vite: {
+    plugins: [draftEditorPlugin(new URL("./src/content/articles/", import.meta.url))],
+  },
   integrations: [
     sitemap({
       serialize(item) {

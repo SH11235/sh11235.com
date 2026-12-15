@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 
 export const GET: APIRoute = async (context) => {
-  const articles = await getCollection("articles");
+  const articles = await getCollection("articles", ({ data }) => !data.draft);
   return rss({
     title: "SH11235",
     description: "将棋ソフトウェア開発の記事",

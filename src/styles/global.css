@@ -623,6 +623,18 @@ section.apps h2 {
   color: var(--mute);
   font-size: 13.5px;
 }
+.draft-badge {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 7px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--shu);
+  border: 1px solid var(--shu);
+  border-radius: 3px;
+  vertical-align: middle;
+}
 
 footer {
   text-align: center;

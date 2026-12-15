@@ -11,6 +11,8 @@ const articles = defineCollection({
     updated: z.coerce.date().optional(),
     description: z.string().optional(),
     ogImage: z.string().optional(),
+    // true の記事は astro dev のプレビューにだけ表示し、本番ビルド・RSS・サイトマップから外す
+    draft: z.boolean().default(false),
   }),
 });
 

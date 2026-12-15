@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 
-const articles = (await getCollection('articles'))
+const articles = (await getCollection('articles', ({ data }) => import.meta.env.DEV || !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 ---
@@ -24,7 +24,7 @@ const articles = (await getCollection('articles'))
     <section aria-labelledby="latest">
       <h2 id="latest">最近の記事</h2>
       <ul>
-        {articles.map(article => <li><a href={`/articles/${article.id}/`}>{article.data.title}</a></li>)}
+        {articles.map(article => <li><a href={`/articles/${article.id}/`}>{article.data.title}</a>{article.data.draft && <span class="draft-badge">下書き</span>}</li>)}
       </ul>
       <a href="/articles/">記事一覧へ</a>
     </section>

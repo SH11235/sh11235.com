@@ -1,0 +1,739 @@
+---
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<div class="draft-banner" id="draft-banner" data-slug={slug}>
+  <div class="draft-banner-text">
+    下書きプレビュー（<code>draft: true</code> のため本番ビルドには含まれません）
+  </div>
+  <div class="draft-banner-actions">
+    <button type="button" class="draft-btn" id="draft-edit-lead">冒頭を編集</button>
+    <button type="button" class="draft-btn draft-btn-primary" id="draft-edit-full">
+      全文を編集
+    </button>
+  </div>
+</div>
+
+<aside class="draft-split-drawer" id="draft-split-drawer" hidden aria-label="全文 Markdown エディタ">
+  <div class="draft-editor-bar">
+    <span class="draft-editor-title">全文 Markdown（<code>{slug}.md</code>）</span>
+    <span class="draft-editor-hint">Ctrl+S で保存 / Esc で閉じる</span>
+    <div class="draft-editor-btns">
+      <button type="button" class="draft-btn" id="draft-full-close">閉じる</button>
+      <button type="button" class="draft-btn draft-btn-primary" id="draft-full-save">保存</button>
+    </div>
+  </div>
+  <textarea
+    class="draft-textarea draft-textarea-full"
+    id="draft-full-textarea"
+    spellcheck="false"
+  ></textarea>
+  <div class="draft-editor-status" id="draft-full-status" aria-live="polite"></div>
+</aside>
+
+<div class="draft-fab" id="draft-fab">
+  <button type="button" class="draft-btn" id="draft-fab-section">表示中の節を編集</button>
+  <button type="button" class="draft-btn draft-btn-primary" id="draft-fab-full">全文を編集</button>
+</div>
+
+<div class="draft-toast" id="draft-toast" hidden role="status" aria-live="polite"></div>
+
+<style is:inline>
+  .draft-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 18px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--shu);
+    background: rgba(179, 58, 43, 0.06);
+    border-left: 3px solid var(--shu);
+  }
+  .draft-banner-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .draft-btn {
+    padding: 4px 11px;
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--faint);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .draft-btn:hover {
+    border-color: var(--shu);
+    color: var(--shu);
+  }
+  .draft-btn-primary {
+    color: #fff;
+    background: var(--shu);
+    border-color: var(--shu);
+  }
+  .draft-btn-primary:hover {
+    color: #fff;
+    opacity: 0.9;
+  }
+  .draft-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+  .prose .draft-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .draft-sec-btn {
+    flex: none;
+    padding: 2px 9px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--shu);
+    background: rgba(179, 58, 43, 0.06);
+    border: 1px solid rgba(179, 58, 43, 0.35);
+    border-radius: 4px;
+    cursor: pointer;
+    transition:
+      background 0.12s,
+      color 0.12s,
+      border-color 0.12s;
+  }
+  .draft-sec-btn:hover,
+  .draft-sec-btn:focus-visible {
+    color: #fff;
+    background: var(--shu);
+    border-color: var(--shu);
+  }
+  .draft-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 35;
+    display: flex;
+    gap: 8px;
+    padding: 8px 10px;
+    background: rgba(250, 249, 245, 0.94);
+    border: 1px solid var(--wood);
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(38, 34, 28, 0.14);
+  }
+  body.draft-split-open .draft-fab {
+    display: none;
+  }
+  .draft-hidden {
+    display: none !important;
+  }
+  .draft-inline-editor {
+    margin-block: 20px;
+    border: 1px solid var(--wood);
+    border-radius: 6px;
+    background: #fffefb;
+    box-shadow: 0 4px 16px rgba(38, 34, 28, 0.08);
+    overflow: hidden;
+  }
+  .draft-editor-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 12px;
+    background: rgba(201, 162, 94, 0.14);
+    border-bottom: 1px solid var(--faint);
+  }
+  .draft-editor-title {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-right: auto;
+  }
+  .draft-editor-hint {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--mute);
+  }
+  .draft-editor-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .draft-textarea {
+    display: block;
+    width: 100%;
+    min-height: 180px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--ink);
+    background: #fffefb;
+    border: 0;
+    resize: vertical;
+  }
+  .draft-textarea:focus {
+    outline: none;
+  }
+  .draft-editor-status {
+    min-height: 22px;
+    padding: 2px 12px 6px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--mute);
+    background: #fffefb;
+  }
+  .draft-split-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(50vw, 680px);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    background: #fffefb;
+    border-right: 1px solid var(--wood);
+    box-shadow: 6px 0 24px rgba(38, 34, 28, 0.14);
+  }
+  .draft-split-drawer[hidden] {
+    display: none;
+  }
+  .draft-textarea-full {
+    flex: 1;
+    min-height: 0;
+    resize: none;
+  }
+  body.draft-split-open {
+    padding-left: min(50vw, 680px);
+  }
+  @media (max-width: 900px) {
+    .draft-split-drawer {
+      width: 100vw;
+    }
+    body.draft-split-open {
+      padding-left: 0;
+    }
+  }
+  .draft-toast {
+    position: fixed;
+    right: 20px;
+    bottom: 72px;
+    z-index: 50;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: #fff;
+    background: var(--ink);
+    border-radius: 4px;
+    box-shadow: 0 4px 14px rgba(38, 34, 28, 0.25);
+  }
+  .draft-toast.is-error {
+    background: var(--shu);
+  }
+  .prose .draft-note {
+    padding: 8px 12px;
+    background: rgba(201, 162, 94, 0.14);
+    border-left: 3px solid var(--wood);
+    color: #57524a;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    function initDraftEditor() {
+      const banner = document.getElementById("draft-banner");
+      const article = document.querySelector('article.prose[data-draft="true"]');
+      if (!banner || !article) return;
+
+      for (const el of article.querySelectorAll("p, li")) {
+        const text = el.textContent?.trim() ?? "";
+        if (text.startsWith("（user:") || text.startsWith("(user:") || text.includes("TODO:")) {
+          el.classList.add("draft-note");
+        }
+      }
+
+      const slug = banner.getAttribute("data-slug");
+      if (!slug) return;
+
+      const STATE_KEY = `sh11235-draft-editor:${slug}`;
+      const toastEl = document.getElementById("draft-toast");
+      const fullDrawer = document.getElementById("draft-split-drawer");
+      const fullTextarea = document.getElementById("draft-full-textarea");
+      const fullStatus = document.getElementById("draft-full-status");
+      const leadBtn = document.getElementById("draft-edit-lead");
+      const fullBtn = document.getElementById("draft-edit-full");
+      const fabSectionBtn = document.getElementById("draft-fab-section");
+      const fabFullBtn = document.getElementById("draft-fab-full");
+      const fullCloseBtn = document.getElementById("draft-full-close");
+      const fullSaveBtn = document.getElementById("draft-full-save");
+
+    let activeInline = null; // { close: (force) => boolean, isDirty: () => boolean }
+    let fullState = { open: false, initial: "", mtimeMs: null };
+
+    function showToast(msg, isError = false) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.toggle("is-error", isError);
+      toastEl.hidden = false;
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => {
+        toastEl.hidden = true;
+      }, 2400);
+    }
+
+    let savedAndReloading = false;
+    let saveInFlight = false;
+
+    async function fetchSource() {
+      const res = await fetch(`/__draft-editor/source?slug=${encodeURIComponent(slug)}`, {
+        cache: "no-store",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "読み込みに失敗しました");
+      return data;
+    }
+
+    async function saveSource(content, expectedMtimeMs) {
+      const res = await fetch("/__draft-editor/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug, content, expectedMtimeMs }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "保存に失敗しました");
+      return data;
+    }
+
+    /**
+     * Markdown を行単位で解析し、frontmatter 終了行と h2〜h4 見出しの行番号を返す。
+     * コードフェンス (``` / ~~~) と複数行 HTML コメント内はスキップする。
+     */
+    function parseMarkdownStructure(text) {
+      const lines = text.replace(/\r\n/g, "\n").split("\n");
+      let bodyStart = 0;
+      if (lines[0]?.trim() === "---") {
+        for (let i = 1; i < lines.length; i++) {
+          if (lines[i].trim() === "---") {
+            bodyStart = i + 1;
+            break;
+          }
+        }
+      }
+
+      const headings = [];
+      let fence = null;
+      let inComment = false;
+
+      for (let i = bodyStart; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (fence) {
+          if (trimmed.startsWith(fence)) fence = null;
+          continue;
+        }
+        if (inComment) {
+          if (line.includes("-->")) inComment = false;
+          continue;
+        }
+        if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
+          fence = trimmed.slice(0, 3);
+          continue;
+        }
+        if (trimmed.startsWith("<!--")) {
+          if (!line.includes("-->")) inComment = true;
+          continue;
+        }
+
+        const m = /^(#{2,4})\s+(.+)$/.exec(line);
+        if (m) {
+          headings.push({ line: i, level: m[1].length, text: m[2].trim() });
+        }
+      }
+
+      return { lines, bodyStart, headings };
+    }
+
+    function autoResize(ta) {
+      ta.style.height = "auto";
+      ta.style.height = `${Math.max(180, Math.min(window.innerHeight * 0.65, ta.scrollHeight + 8))}px`;
+    }
+
+    function getDomHeadings() {
+      return Array.from(article.children).filter(
+        (el) => el.tagName === "H2" || el.tagName === "H3" || el.tagName === "H4",
+      );
+    }
+
+    function getSectionDomElements(startEl, stopPredicate) {
+      const els = [];
+      let cur = startEl;
+      while (cur && !stopPredicate(cur)) {
+        els.push(cur);
+        cur = cur.nextElementSibling;
+      }
+      return els;
+    }
+
+    function spliceLines(lines, startLine, endLine, replacementText) {
+      const before = lines.slice(0, startLine);
+      const after = lines.slice(endLine);
+      const middle = replacementText.replace(/\r\n/g, "\n").replace(/\n+$/, "").split("\n");
+
+      // 前後の空行をきれいに揃える
+      while (before.length > 0 && before[before.length - 1] === "") before.pop();
+      while (after.length > 0 && after[0] === "") after.shift();
+
+      const parts = [];
+      if (before.length > 0) parts.push(before.join("\n"));
+      if (middle.length > 0 && !(middle.length === 1 && middle[0] === "")) {
+        parts.push(middle.join("\n"));
+      }
+      if (after.length > 0) parts.push(after.join("\n"));
+
+      return parts.join("\n\n") + "\n";
+    }
+
+    // 保存した内容より後の入力は再読み込みで消えるので、保存開始から再読み込みまで入力欄を止める。
+    function setEditorsLocked(locked) {
+      for (const ta of document.querySelectorAll("textarea.draft-textarea")) {
+        ta.readOnly = locked;
+      }
+    }
+
+    async function saveAndReload(nextContent, mtimeMs, keepFullOpen) {
+      saveInFlight = true;
+      setEditorsLocked(true);
+      return saveSource(nextContent, mtimeMs).then((saved) => {
+        savedAndReloading = true;
+        // 位置の記録に失敗しても、保存は済んでいるので再読み込みは行う
+        try {
+          sessionStorage.setItem(
+            STATE_KEY,
+            JSON.stringify({
+              scrollY: window.scrollY,
+              savedToast: true,
+              reopenFull: keepFullOpen,
+              fullScrollTop: fullTextarea ? fullTextarea.scrollTop : 0,
+              ts: Date.now(),
+            }),
+          );
+        } catch {
+          /* ignore */
+        }
+        // Astro の HMR でページが更新されない場合の保険
+        setTimeout(() => {
+          window.location.reload();
+        }, 700);
+        return saved;
+      }, (err) => {
+        saveInFlight = false;
+        setEditorsLocked(false);
+        throw err;
+      });
+    }
+
+    async function openInlineEditor({ label, startLine, endLine, hiddenEls, insertBeforeEl, source }) {
+      if (saveInFlight) return;
+      if (activeInline && !activeInline.close(false)) return;
+      if (fullState.open && !closeFullEditor(false)) return;
+
+      const sliceText = source.lines.slice(startLine, endLine).join("\n").replace(/^\n+|\n+$/g, "");
+
+      const box = document.createElement("div");
+      box.className = "draft-inline-editor";
+      box.innerHTML = `
+        <div class="draft-editor-bar">
+          <span class="draft-editor-title"></span>
+          <span class="draft-editor-hint">Ctrl+S で保存 / Esc でキャンセル</span>
+          <div class="draft-editor-btns">
+            <button type="button" class="draft-btn" data-act="cancel">キャンセル</button>
+            <button type="button" class="draft-btn draft-btn-primary" data-act="save">保存</button>
+          </div>
+        </div>
+        <textarea class="draft-textarea" spellcheck="false"></textarea>
+        <div class="draft-editor-status" aria-live="polite"></div>
+      `;
+
+      box.querySelector(".draft-editor-title").textContent = label;
+      const ta = box.querySelector("textarea");
+      const status = box.querySelector(".draft-editor-status");
+      const cancelBtn = box.querySelector('[data-act="cancel"]');
+      const saveBtn = box.querySelector('[data-act="save"]');
+
+      ta.value = sliceText;
+
+      for (const el of hiddenEls) el.classList.add("draft-hidden");
+      insertBeforeEl.parentNode.insertBefore(box, insertBeforeEl);
+      autoResize(ta);
+      ta.focus();
+
+      const isDirty = () => ta.value !== sliceText;
+
+      function close(force) {
+        if (!force && isDirty()) {
+          if (!window.confirm("未保存の変更があります。破棄して閉じますか？")) return false;
+        }
+        box.remove();
+        for (const el of hiddenEls) el.classList.remove("draft-hidden");
+        activeInline = null;
+        return true;
+      }
+
+      async function handleSave() {
+        if (saveInFlight) return;
+        saveBtn.disabled = true;
+        status.textContent = "保存中...";
+        try {
+          const nextContent = spliceLines(source.lines, startLine, endLine, ta.value);
+          await saveAndReload(nextContent, source.mtimeMs, false);
+          status.textContent = "保存しました。再読み込みしています...";
+        } catch (err) {
+          saveBtn.disabled = false;
+          status.textContent = err instanceof Error ? err.message : "保存に失敗しました";
+          showToast(status.textContent, true);
+        }
+      }
+
+      ta.addEventListener("input", () => autoResize(ta));
+      ta.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          handleSave();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          close(false);
+        }
+      });
+      cancelBtn.addEventListener("click", () => close(false));
+      saveBtn.addEventListener("click", handleSave);
+
+      activeInline = { close, isDirty };
+    }
+
+    async function openHeadingSection(headingIndex, headingEl) {
+      try {
+        const data = await fetchSource();
+        const parsed = parseMarkdownStructure(data.content);
+        const domHeadings = getDomHeadings();
+
+        if (parsed.headings.length !== domHeadings.length) {
+          showToast("見出し構造の照合に失敗したため全文エディタを開きます", true);
+          openFullEditor();
+          return;
+        }
+
+        const current = parsed.headings[headingIndex];
+        let endLine = parsed.lines.length;
+        for (let i = headingIndex + 1; i < parsed.headings.length; i++) {
+          if (parsed.headings[i].level <= current.level) {
+            endLine = parsed.headings[i].line;
+            break;
+          }
+        }
+
+        const level = Number(headingEl.tagName.slice(1));
+        const hiddenEls = getSectionDomElements(headingEl, (el) => {
+          if (el === headingEl) return false;
+          if (el.classList.contains("article-nav")) return true;
+          if (/^H[2-4]$/.test(el.tagName)) {
+            return Number(el.tagName.slice(1)) <= level;
+          }
+          return false;
+        });
+
+        await openInlineEditor({
+          label: `節を編集: ${current.text}`,
+          startLine: current.line,
+          endLine,
+          hiddenEls,
+          insertBeforeEl: headingEl,
+          source: { lines: parsed.lines, mtimeMs: data.mtimeMs },
+        });
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "読み込みに失敗しました", true);
+      }
+    }
+
+    async function openLeadSection() {
+      try {
+        const data = await fetchSource();
+        const parsed = parseMarkdownStructure(data.content);
+        const endLine = parsed.headings.length > 0 ? parsed.headings[0].line : parsed.lines.length;
+        const metaEl = article.querySelector(".meta");
+        const firstEl = metaEl?.nextElementSibling;
+        if (!firstEl) {
+          openFullEditor();
+          return;
+        }
+        const hiddenEls = getSectionDomElements(
+          firstEl,
+          (el) => /^H[2-4]$/.test(el.tagName) || el.classList.contains("article-nav"),
+        );
+        await openInlineEditor({
+          label: "冒頭（リード）を編集",
+          startLine: parsed.bodyStart,
+          endLine,
+          hiddenEls,
+          insertBeforeEl: firstEl,
+          source: { lines: parsed.lines, mtimeMs: data.mtimeMs },
+        });
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "読み込みに失敗しました", true);
+      }
+    }
+
+    async function openFullEditor(restoreScrollTop = null) {
+      if (saveInFlight) return;
+      if (activeInline && !activeInline.close(false)) return;
+      if (!fullDrawer || !fullTextarea || !fullStatus) return;
+
+      try {
+        const data = await fetchSource();
+        fullState = { open: true, initial: data.content, mtimeMs: data.mtimeMs };
+        fullTextarea.value = data.content;
+        fullStatus.textContent = "";
+        fullDrawer.hidden = false;
+        document.body.classList.add("draft-split-open");
+        if (typeof restoreScrollTop === "number") {
+          fullTextarea.scrollTop = restoreScrollTop;
+        }
+        fullTextarea.focus();
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "読み込みに失敗しました", true);
+      }
+    }
+
+    function closeFullEditor(force) {
+      if (!fullState.open || !fullDrawer || !fullTextarea) return true;
+      if (!force && fullTextarea.value !== fullState.initial) {
+        if (!window.confirm("未保存の変更があります。破棄して閉じますか？")) return false;
+      }
+      fullState.open = false;
+      fullDrawer.hidden = true;
+      document.body.classList.remove("draft-split-open");
+      return true;
+    }
+
+    async function saveFullEditor() {
+      if (!fullTextarea || !fullStatus || !fullSaveBtn || saveInFlight) return;
+      fullSaveBtn.disabled = true;
+      fullStatus.textContent = "保存中...";
+      try {
+        await saveAndReload(fullTextarea.value, fullState.mtimeMs, true);
+        fullStatus.textContent = "保存しました。再読み込みしています...";
+      } catch (err) {
+        fullSaveBtn.disabled = false;
+        fullStatus.textContent = err instanceof Error ? err.message : "保存に失敗しました";
+        showToast(fullStatus.textContent, true);
+      }
+    }
+
+    // 各見出し (h2〜h4) に「編集」ボタンを差し込む
+    const domHeadings = getDomHeadings();
+    domHeadings.forEach((heading, idx) => {
+      heading.classList.add("draft-heading");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "draft-sec-btn";
+      btn.textContent = "この節を編集";
+      btn.setAttribute("aria-label", `「${heading.textContent?.trim() ?? ""}」の節を編集`);
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openHeadingSection(idx, heading);
+      });
+      heading.appendChild(btn);
+    });
+
+    function openCurrentVisibleSection() {
+      const headings = getDomHeadings();
+      if (headings.length === 0) {
+        openLeadSection();
+        return;
+      }
+      // 画面上部 (ヘッダー下 120px) より上を通過した最後の見出しを「表示中の節」とみなす
+      const threshold = 120;
+      let targetIdx = -1;
+      for (let i = 0; i < headings.length; i++) {
+        if (headings[i].getBoundingClientRect().top <= threshold) {
+          targetIdx = i;
+        } else {
+          break;
+        }
+      }
+      if (targetIdx < 0) {
+        openLeadSection();
+      } else {
+        openHeadingSection(targetIdx, headings[targetIdx]);
+      }
+    }
+
+    leadBtn?.addEventListener("click", openLeadSection);
+    fullBtn?.addEventListener("click", () => {
+      if (fullState.open) closeFullEditor(false);
+      else openFullEditor();
+    });
+    fabSectionBtn?.addEventListener("click", openCurrentVisibleSection);
+    fabFullBtn?.addEventListener("click", () => {
+      if (fullState.open) closeFullEditor(false);
+      else openFullEditor();
+    });
+    fullCloseBtn?.addEventListener("click", () => closeFullEditor(false));
+    fullSaveBtn?.addEventListener("click", saveFullEditor);
+
+    fullTextarea?.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        saveFullEditor();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        closeFullEditor(false);
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (savedAndReloading) return;
+      const dirtyInline = activeInline?.isDirty();
+      const dirtyFull = fullState.open && fullTextarea && fullTextarea.value !== fullState.initial;
+      if (dirtyInline || dirtyFull) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    // 保存直後のリロード復帰 (スクロール位置・トースト・全文エディタ状態)
+    try {
+      const raw = sessionStorage.getItem(STATE_KEY);
+      if (raw) {
+        sessionStorage.removeItem(STATE_KEY);
+        const prev = JSON.parse(raw);
+        if (Date.now() - (prev.ts || 0) < 15000) {
+          if (typeof prev.scrollY === "number") {
+            requestAnimationFrame(() => window.scrollTo(0, prev.scrollY));
+          }
+          if (prev.savedToast) showToast("保存しました");
+          if (prev.reopenFull) openFullEditor(prev.fullScrollTop ?? 0);
+        }
+      }
+    } catch {
+      // sessionStorage 不可時は無視
+    }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initDraftEditor, { once: true });
+    } else {
+      initDraftEditor();
+    }
+  })();
+</script>

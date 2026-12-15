@@ -1,9 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
+import DraftEditor from '../../components/DraftEditor.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const articles = (await getCollection('articles')).sort(
+  const articles = (await getCollection('articles', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
     (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
   );
   return articles.map((a, i) => ({
@@ -43,8 +44,9 @@ const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${S
   jsonLd={jsonLd}
 >
   <div class="article-wrap">
-    <article class="prose">
+    <article class="prose" data-draft={article.data.draft ? 'true' : undefined}>
       <a class="backlink" href="/articles/">← 記事一覧</a>
+      {import.meta.env.DEV && article.data.draft && <DraftEditor slug={article.id} />}
       <h1>{article.data.title}</h1>
       <div class="meta">{fmt}</div>
       <Content />
