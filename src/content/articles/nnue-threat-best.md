@@ -6,11 +6,11 @@ draft: true
 ---
 
 > 下書きの骨子です。数字は出典の doc から転記したもので、出典は HTML コメントに書いています。
-> 公開前の必須条件: 本文を書いた後の第二レビュー、`（user: …）` と TODO の片付け、公開する起動引数の範囲の決定。
+> 公開前の必須条件: 本文を書いた後の第二レビュー、`（user: …）` と TODO の片付け、公開する起動引数の範囲の決定、出典の HTML コメントの削除 (ページのソースに残り、内部の名前やパスが見えるため)。
 
 ![2026 年 5 月の LayerStacks から今のベストまでのレートの推移](./images/nnue-rating-progress-2026-f655bb44.png)
 
-- 今のベスト `RS-633 600` (Threat 特徴つきの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks (bullet-shogi v100-400) から **+184 nElo** (対局の差をつないだ値、目安 ±48)
+- 今のベスト (Threat 特徴つきの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks (bullet-shogi で学習した 1536-15-32) から **+184 nElo** (対局の差をつないだ値、目安 ±48)
 - そのうち第7回世界将棋AI電竜戦のモデル (2304-15-64) までが **+107**、電竜戦のモデルから今のベストまでが **+77**
 - （user: 書いた動機・一言）
 
@@ -28,15 +28,15 @@ draft: true
 
 - nElo、± は 95% 区間。1 ペア = 先後入れ替えの 2 局
 - 主な対局条件: 固定 30 万 nodes・1 thread・やねうら王互角局面集の 32 手目から。同じエンジン同士で比べるので探索の改善は含まない
-- 図の値は別々の対局をつないだもので、5 月のモデルとの直接対決ではない。x1@1200 → 2304@1200 だけ時間制 (Fischer 20+2.5 秒・8 thread)
-- 固定 nodes では FT の幅が違う net どうしの NPS の差が消える。2304@1200 と AdamW 600 は時間制 (Fischer 60+0.6 秒・4 thread、400 局) でも **+67 ±34** で、2304 の NPS は AdamW 600 より **+8.2%**
+- 図の値は別々の対局をつないだもので、5 月のモデルとの直接対決ではない。FT を 1536 から 2304 に広げた区間だけ時間制 (Fischer 20+2.5 秒・8 thread)
+- 固定 nodes では FT の幅が違う net どうしの NPS の差が消える。電竜戦のモデル (2304-15-64) と、その次の AdamW で学習した 1536 の net は、時間制 (Fischer 60+0.6 秒・4 thread、400 局) でも **+67 ±34** (AdamW の net から見た値) で、NPS は 2304 の方が **+8.2%** 高い
 <!-- 出典: rshogi/20261202-b5-vs-2304-fisher/README.md -->
 
 ## 今のベストの構成
 
 - 構造: LayerStacks 1536-16-64 (DenseConcat の head、FT は HalfKA_hm merged) + Threat 特徴を部分幅 512
 - bucket: 両玉の段で分ける 16 bucket (`ownking:2/3/7+oppking:2/3/7`)。進行度の重みファイルを使わない
-- 教師: x1 (DL水匠で作り直し、入玉の行は fine-tune した DL水匠の値)
+- 教師: DL水匠で評価値を付け直した教師 (入玉の行は fine-tune した DL水匠の値)
 - 学習: Ranger・one-cycle、600 sb (約 2400 億局面、RTX 5090 で約 18.3 時間) + 4 つの条件 (下の節)
 - 対局時: `FV_SCALE=14`。bucket は net のヘッダで決まるので `LS_BUCKET_MODE` などは渡さない
 <!-- 出典: rshogi/nnue_ledger.md の「今のベスト」節、rshogi/20261120-bucket-3axes-engine/README.md (2 軸 16 bucket) -->
@@ -45,7 +45,7 @@ draft: true
 
 ### 1. Threat 特徴を FT の一部の幅にだけ足す
 
-- 条件: FT 1536・玉の段の 16 bucket・教師 x1・200 sb。Threat なしの net (下の 3 の capdrop) に Threat を足す。部分幅 512 と全幅 (1536) の 2 つを学習した
+- 条件: FT 1536・玉の段の 16 bucket・DL水匠で付け直した教師・200 sb。Threat なしの net (下の 3 の、張り付いた教師の値を外した net) に Threat を足す。部分幅 512 と全幅 (1536) の 2 つを学習した
 - Threat なしとの比較: 部分幅 512 は固定 30 万 nodes で **nElo +90 ±22** (598 勝 366 敗 36 分、1,000 局)、60 秒 + 0.6 秒・4 thread で **nElo +40 ±24** (834 局)。全幅は固定 30 万 nodes で **nElo +102 ±22**、60 秒 + 0.6 秒・4 thread で **nElo −19 ±30** (500 局)
 - 部分幅と全幅の直接対局: 固定 30 万 nodes で **nElo −9 ±22** (区別できない)、60 秒 + 0.6 秒・4 thread で部分幅が **nElo +61 ±22**
 - NPS: 部分幅は全幅の **1.18 倍** (時間制の対局中、4 thread × 8 並列)。学習の速さは RTX 5090 で部分幅 3.32M pos/s・全幅 2.79M pos/s
@@ -66,7 +66,7 @@ draft: true
 
 ### 3. bucket を玉の段で分ける・張り付いた教師の値を落とす
 
-- 条件: FT 1536・教師 x1・200 sb、固定 30 万 nodes。基準は進行度 8 bucket の x1@200
+- 条件: FT 1536・DL水匠で付け直した教師・200 sb、固定 30 万 nodes。基準は同じ教師で学習した進行度 8 bucket の net
 - 両玉の段の 4×4 = 16 bucket (`ownking:2/3/7+oppking:2/3/7`) は進行度 8 bucket に一般 **+12 ±11** (4,000 局)、入玉 +11 ±15 (2,000 局)
 - 3×3 = 9 bucket (`ownking:2/3+oppking:2/3`) は一般 +2 ±11・入玉 −9 ±15。4×4 と 3×3 の直接対局は **−9 ±11** (4×4 から見た値) で区別できない
 - 進行度の重みファイル (`progress.bin`) を使わず、盤面だけで決まる (決定的な bucket)
@@ -74,22 +74,22 @@ draft: true
   - アプリで配布するときに、進行度の重みファイルを一緒に配布するのが気になった (主な理由)
   - 実験を重ねるうちに、進行度の重みを使わなくても精度が出る条件が見つかった
 - どの bucket がよいかは、手元の教師データの分布や学習のレシピに合わせて各自で微調整するのがよい、くらいの位置づけ
-- 教師の値が上限 4144 に張り付いた局面 (教師 x1 の約 17.5%) を損失から外す (`--score-drop-abs 4144`、capdrop): 4×4 bucket の net に **+8 ±11** (4,000 局)。以後の親は 4×4 bucket + capdrop
+- 教師の値が上限 4144 に張り付いた局面 (教師の約 17.5%) を損失から外す (`--score-drop-abs 4144`): 4×4 bucket の net に **+8 ±11** (4,000 局)。以後はこの 2 つを入れた net を基準にした
 <!-- 出典: rshogi/20261118-board-count-buckets/README.md の 9-2・9-3・9-5、
      rshogi/20261119-1536-screening/plan.md (T2 を基準にした owner の決定 2026-11-19)、
      rshogi/20261119-1536-screening/capdrop/README.md -->
 
 ### 4. optimizer と学習率の予定
 
-- Stockfish の optimizer の組 (AdamW・one-cycle 最大 4e-4、約 6400 億局面、約 45 時間) の AdamW 600 が 2304@1200 に **+64 ±22**
-- Ranger・one-cycle の Ranger 600 は AdamW 600 と互角 (**−6 ±22**、Ranger 視点)。学習の局面は AdamW 600 の約 4 割
+- Stockfish の optimizer の組 (AdamW・one-cycle 最大 4e-4、約 6400 億局面、約 45 時間) で 600 sb 学習した net が、電竜戦のモデルに **+64 ±22**
+- Ranger・one-cycle で 600 sb 学習した net は、AdamW の net と互角 (**−6 ±22**、Ranger の net から見た値)。学習の局面は AdamW の net の約 4 割
 <!-- 出典: rshogi/20261128-b5-sf-optimizer/README.md、rshogi/20261130-b1-ranger-onecycle/README.md -->
 
 ### 5. nnue-pytorch から取り込んだ条件を 200 sb で 1 本ずつ試す
 
 - 採った 4 本: 駒の FT の重みを i8 に収める (**+4.7 ±22**)、Threat の重みを i8 に収める (**+15 ±22**)、王手の局面を除く (**+20 ±22**)、FT の倍率 255 と sb 10 からの QAT (**+4 ±15**)
 - 採らなかった条件も数字ごと書く: FT の QAT 刻み 1/127 (−13 ±22)、勝負の決まった局面を 3 割だけ残す (−6 ±15)、評価値と勝敗が食い違う局面を間引く (−11 ±15)、FT の初期値の幅を駒と Threat で別に決める (−0.2 ±15)
-- 4 本の合計 (RS-593): oc200 より **+25 ±22**。600 sb にして Ranger 600 に **+19.7 ±22** (501 勝 446 敗 53 分)
+- 4 本をまとめて入れると、Ranger・one-cycle の 200 sb の net より **+25 ±22**。600 sb にして、Ranger・one-cycle の 600 sb の net に **+19.7 ±22** (501 勝 446 敗 53 分)
 - 採る線は試す前に決めた (事前登録)
 <!-- 出典: rshogi/20261209-screening-chain/README.md の「結果の一覧」「積み上げた合計」「600 sb」節 -->
 
@@ -98,7 +98,7 @@ draft: true
 - 学習器を bullet-shogi から tatara へ移行 (6 月)。その後の半年弱、tatara の高速化と学習オプションの追加を重ねた
 - tatara の高速化は [tatara の記事](https://note.com/ramu_shogi_dev/n/n44fa570ac214) に書いた (bullet-shogi の **2 倍以上**、2026-07 時点)
 <!-- 出典: rshogi-notes notes/20260712-new-nnue-train-tool-tatara.md の冒頭。公開 URL は shogi-dev-first-year.md の「過去記事」のリンク -->
-- 教師の入れ替え: 入玉の行に探索値 → 約 488 億局面に拡大 (gated50b) → DL水匠で作り直し (x1)
+- 教師の入れ替え: 入玉の行に探索値 → 約 488 億局面に拡大 → DL水匠で評価値を付け直し
 - 構造: 1536-15-32 → 1536-15-64 → 2304-15-64 (L2 32 → 64、FT 1536 → 2304)、QAT
 - 詳しい内訳は過去の記事に任せる (user: 前半をどこまで書くか)
 
