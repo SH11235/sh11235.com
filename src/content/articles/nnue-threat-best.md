@@ -240,7 +240,8 @@ args=(
   --lr-warmup-pct 0.0333333333                           # 最初の 3.3% (20 sb) で最大まで上げる
   --lr-div-factor 25 --lr-final-div-factor 40            # 開始は最大の 1/25、最後は最大の 1/1000
   --lr-total-steps 3662400                               # 更新回数の合計 (600 × 6,104)
-  --wdl 0.0 --win-rate-model                             # 勝敗は使わず評価値だけで学習し、損失は評価値を勝率に直して比べる
+  --wdl 0.0                                              # 勝敗を混ぜず、教師の評価値をそのまま学ぶ (知識蒸留)
+  --win-rate-model                                       # 評価値を勝率に直して損失を比べる。指定しない場合より少し強く、エンジンの FV_SCALE は 24 が最適になる
   --qat dense
   --all-optim                                            # 精度を少し落として学習を速くする (FP16 と TF32)
   --ft-weight-clamp-i8 --ft-weight-decay 0.02            # 駒の FT の重みを i8 に収める (重みを小さく保つ weight decay と組で使う)
