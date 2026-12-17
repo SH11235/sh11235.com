@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>RAMU の評価関数のレート推移</title>
+<style>
+  :root {
+    --surface: #ffffff;
+    --text: #191919;
+    --text2: #666666;
+    --grid: #e6e6e6;
+    --series: #257de0;
+    --series-soft: #cce3fd;
+  }
+  html, body { margin: 0; background: var(--surface); }
+  body {
+    width: 1200px; height: 770px; box-sizing: border-box; padding: 36px 48px 28px;
+    font-family: "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; color: var(--text);
+  }
+  h1 { font-size: 30px; margin: 0 0 6px; font-weight: 700; letter-spacing: 0.01em; }
+  .sub { font-size: 16px; color: var(--text2); margin: 0 0 10px; }
+  svg text { font-family: inherit; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 4px; }
+  .card { border-top: 3px solid var(--series); padding: 10px 4px 0; }
+  .card h2 { font-size: 18px; margin: 0 0 6px; font-weight: 700; }
+  .card h2 b { color: var(--text); font-size: 22px; margin-left: 6px; }
+  .card ul { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.6; }
+  .note { font-size: 12.5px; color: var(--text2); margin-top: 12px; line-height: 1.55; }
+</style>
+</head>
+<body>
+<h1>RAMU の評価関数のレート推移 (2026 年 5 月 → 12 月)</h1>
+<p class="sub">nElo。2026 年 5 月の LayerStacks 1536-15-32 を 0 とし、世代ごとの対局の差をつないだ値</p>
+<svg id="chart" width="1104" height="380"></svg>
+<div class="cards">
+  <div class="card">
+    <h2>5 月 → 電竜戦 7 のモデル<b>+107</b></h2>
+    <ul>
+      <li>学習器を bullet-shogi から tatara へ移行 (6 月)</li>
+      <li>構造: 1536-15-32 → 2304-15-64 (FT 1536 → 2304、L2 32 → 64)</li>
+      <li>QAT、進行度の bucket 9 → 8</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>電竜戦 7 → 今のベスト<b>+77</b></h2>
+    <ul>
+      <li>構造: 2304-15-64 → 1536-16-64 + Threat 512 (Threat 特徴を FT の部分幅 512 に足し、FT は 1536 に戻す)</li>
+      <li>DenseConcat の head (shortcut をやめ、fc_0 の 16 出力をすべて活性化)、bucket を進行度から玉の段 (16 bucket) へ</li>
+      <li>nnue-pytorch・Stockfish から取り込んだ学習条件 (one-cycle、重みを i8 に収める、王手の局面を除く ほか)</li>
+    </ul>
+  </div>
+</div>
+<p class="note">別々の対局の差を足し合わせた値で、5 月のモデルとの直接対決ではない。対局は固定 30 万 nodes (1 thread) が主で、1536-15-64 → 2304-15-64 の区間だけ Fischer 20+2.5 秒・8 thread。
+各対局は同じエンジン同士で、探索の改善は含まない。± は各対局の 95% 区間を二乗和で合わせた目安。</p>
+<script>
+// [arch label, ISO date, cumulative nElo, milestone?, ±, milestone title]
+const pts = [
+  ["1536-15-32", "2026-05-04", 0, true, null, "2026 年 5 月の LayerStacks"],
+  ["2304-15-64", "2026-11-05", 106.5, true, 28, "電竜戦 7 のモデル"],
+  ["1536-16-64 + Threat 512", "2026-12-12", 184.2, true, 48, "今のベスト (Threat 系)"],
+];
+const svg = document.getElementById("chart");
+const W = 1104, H = 380, m = { l: 56, r: 220, t: 28, b: 40 };
+const x0 = Date.parse("2026-02-25"), x1 = Date.parse("2026-12-25");
+const X = d => m.l + (Date.parse(d) - x0) / (x1 - x0) * (W - m.l - m.r);
+const Y = v => m.t + (1 - (v + 20) / 240) * (H - m.t - m.b);
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; svg.appendChild(e); return e; };
+for (let v = 0; v <= 200; v += 50) {
+  el("line", { x1: m.l, x2: W - m.r + 20, y1: Y(v), y2: Y(v), stroke: v === 0 ? "#bdbdbd" : "#e6e6e6", "stroke-width": 1 });
+  el("text", { x: m.l - 10, y: Y(v) + 5, "text-anchor": "end", "font-size": 14, fill: "#666" }, (v > 0 ? "+" : "") + v);
+}
+["2026-05-01", "2026-06-01", "2026-07-01", "2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01"].forEach(d => {
+  el("text", { x: X(d), y: H - m.b + 24, "text-anchor": "middle", "font-size": 14, fill: "#666" }, (+d.slice(5, 7)) + " 月");
+});
+// learner switch: bullet-shogi -> tatara (first tatara generation, 2026-06-01)
+const xs = X("2026-06-01");
+el("line", { x1: xs, x2: xs, y1: m.t - 8, y2: H - m.b, stroke: "#9c9c9c", "stroke-width": 1.5, "stroke-dasharray": "6 5" });
+el("text", { x: xs - 8, y: m.t + 6, "text-anchor": "end", "font-size": 13, fill: "#666" }, "学習器 bullet-shogi");
+el("text", { x: xs + 8, y: m.t + 6, "text-anchor": "start", "font-size": 13, "font-weight": 700, fill: "#191919" }, "tatara →");
+el("polyline", { points: pts.map(p => X(p[1]) + "," + Y(p[2])).join(" "), fill: "none", stroke: "#257de0", "stroke-width": 2.5, "stroke-linejoin": "round" });
+pts.forEach(p => {
+  const cx = X(p[1]), cy = Y(p[2]);
+  if (p[3]) {
+    if (p[4]) el("line", { x1: cx, x2: cx, y1: Y(p[2] - p[4]), y2: Y(p[2] + p[4]), stroke: "#84b9f3", "stroke-width": 3, "stroke-linecap": "round" });
+    el("circle", { cx, cy, r: 9, fill: "#257de0", stroke: "#fff", "stroke-width": 2.5 });
+  } else {
+    el("circle", { cx, cy, r: 4.5, fill: "#fff", stroke: "#257de0", "stroke-width": 2 });
+  }
+});
+const lab = (p, dx, dy, anchor) => {
+  const cx = X(p[1]) + dx, cy = Y(p[2]) + dy;
+  const v = el("text", { x: cx, y: cy, "text-anchor": anchor, "font-size": 24, "font-weight": 700, fill: "#191919" });
+  v.appendChild(document.createTextNode((p[2] > 0 ? "+" : "±") + Math.round(p[2])));
+  if (p[4]) {
+    const t = document.createElementNS(NS, "tspan");
+    t.setAttribute("font-size", 16); t.setAttribute("font-weight", 400); t.setAttribute("fill", "#666"); t.setAttribute("dx", 6);
+    t.textContent = "±" + p[4];
+    v.appendChild(t);
+  }
+  el("text", { x: cx, y: cy + 21, "text-anchor": anchor, "font-size": 15, "font-weight": 700, fill: "#191919" }, p[5]);
+  el("text", { x: cx, y: cy + 40, "text-anchor": anchor, "font-size": 13.5, fill: "#666" }, p[0]);
+};
+lab(pts[0], -16, -62, "end");
+lab(pts[1], -16, -38, "end");
+lab(pts[2], 18, -8, "start");
+</script>
+</body>
+</html>
