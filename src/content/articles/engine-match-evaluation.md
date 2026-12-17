@@ -29,7 +29,7 @@ description: 自作将棋エンジン rshogi の開発で、第7回電竜戦ま�
 
 ### 集計の基本ルール
 
-対局の実行と集計には、`rshogi` に自作している対局ツール [tournament](https://github.com/SH11235/rshogi/blob/5332caa7fb0212280cd43a9498fe57c8759f632b/crates/tools/docs/tournament.md) と集計ツール [analyze_selfplay](https://github.com/SH11235/rshogi/blob/5332caa7fb0212280cd43a9498fe57c8759f632b/crates/tools/docs/analyze_selfplay.md) を使っています。
+対局の実行と集計には、`rshogi` に自作している対局ツール [tournament](https://github.com/SH11235/rshogi/blob/d3d51139b4b8acd1b65ffe7a9bc45222e056b5f3/crates/tools/docs/tournament.md) と集計ツール [analyze_selfplay](https://github.com/SH11235/rshogi/blob/d3d51139b4b8acd1b65ffe7a9bc45222e056b5f3/crates/tools/docs/analyze_selfplay.md) を使っています。
 
 - 同じ開始局面で先後を入れ替えた 2 局を **1 ペア** として扱い、ペアごとの 5 通りの結果（pentanomial: LL / LD / DD・WL / WD / WW）から **nElo**（ペアの得点の分散で正規化した Elo で、引き分け率に左右されにくい棋力差の指標）と **95% 信頼区間**（±）を出しています。
 - 対局は先読みなし・定跡なし・手数上限 **512 手** が基本です。
@@ -130,7 +130,7 @@ description: 自作将棋エンジン rshogi の開発で、第7回電竜戦ま�
 
 rshogi の時間管理はやねうら王準拠で、既定では 1 手の思考時間を秒の切れ目まで切り上げ、最低思考時間にも 1 秒の下限があります。大会や floodgate のように、消費時間を秒単位で数える対局に向けた動きです。短い持ち時間でこのまま NPS 補正を掛けると、1 手の消費時間が 1 秒に張り付き、倍率を掛けても探索量が比例して縮みません。
 
-そこで、この切り上げと 1 秒の下限を外す USI オプション `RoundUpToFullSecond` を追加しました。既定は `true`（切り上げあり）で、短い持ち時間の対局では `false` を渡します。使い方は [tournament の NPS 補正の説明](https://github.com/SH11235/rshogi/blob/5332caa7fb0212280cd43a9498fe57c8759f632b/crates/tools/docs/tournament.md?plain=1#L320) に書いています。SPSA・SPRT では、このオプションを `false` にしたうえで、加算寄りの **20 秒 + 2.5 秒** を基準の持ち時間にしました。
+そこで、この切り上げと 1 秒の下限を外す USI オプション `RoundUpToFullSecond` を追加しました。既定は `true`（切り上げあり）で、短い持ち時間の対局では `false` を渡します。使い方は [tournament の NPS 補正の説明](https://github.com/SH11235/rshogi/blob/d3d51139b4b8acd1b65ffe7a9bc45222e056b5f3/crates/tools/docs/tournament.md#機械の速さによる時計の補正---nps-scaling) に書いています。SPSA・SPRT では、このオプションを `false` にしたうえで、加算寄りの **20 秒 + 2.5 秒** を基準の持ち時間にしました。
 
 なお、対局ツールは、指定しなければ通信遅延の余裕（`NetworkDelay` / `NetworkDelay2`）を 0 にします。ローカルの対局には通信遅延がないので、余裕の分を引かずに持ち時間を思考に使わせるためです。
 
@@ -144,7 +144,7 @@ P コア（高性能）と E コア（省電力）が混在する CPU では、�
 
 本番環境のように **Ponder（先読み）あり・フルスレッド** で対局させようとすると、1 台のマシンでは両方のエンジンにフルの物理コアを渡せません。
 
-そこで、自作の [CSA サーバー](https://github.com/SH11235/rshogi/tree/5332caa7fb0212280cd43a9498fe57c8759f632b/crates/rshogi-csa-server-workers)（Cloudflare Workers）を立て、2 台のマシンから `csa_client` で接続して対局させるクロスマシン評価も作りました。2026 年 7 月に試したときは、持ち時間 10 分 + 秒読み 10 秒・28 thread・Hash 2048MB・Ponder ありで、先後とマシンを入れ替えた 4 局を 1 組（マシンスペックが揃っていないため）として回し、約 19 時間で有効な対局は **26 局** でした。
+そこで、自作の [CSA サーバー](https://github.com/SH11235/rshogi/tree/d3d51139b4b8acd1b65ffe7a9bc45222e056b5f3/crates/rshogi-csa-server-workers)（Cloudflare Workers）を立て、2 台のマシンから `csa_client` で接続して対局させるクロスマシン評価も作りました。2026 年 7 月に試したときは、持ち時間 10 分 + 秒読み 10 秒・28 thread・Hash 2048MB・Ponder ありで、先後とマシンを入れ替えた 4 局を 1 組（マシンスペックが揃っていないため）として回し、約 19 時間で有効な対局は **26 局** でした。
 
 ただ、Workers の WebSocket 経由だと切断や指し手配送の遅延が起きることがありました（指し手が **27.6 秒** 遅れて時間切れになった局や、61 秒無応答で切断された局が発生しています）。作ってから気づきましたが、単純に自分の別マシンどうしで対局させるだけなら、`tournament` のエンジンに SSH 越しのコマンドを渡す方がシンプルでした。
 
@@ -186,7 +186,7 @@ bounds の幅が狭いほど小さな差まで見分けられますが、その�
 
 ## おわりに
 
-この記事で紹介した nodes 固定・byoyomi・Fischer の対局条件と SPRT の設定は、`rshogi` の自作対局ツール tournament のオプションで指定できます。使い方は [tournament のドキュメント](https://github.com/SH11235/rshogi/blob/5332caa7fb0212280cd43a9498fe57c8759f632b/crates/tools/docs/tournament.md) にまとめています。
+この記事で紹介した nodes 固定・byoyomi・Fischer の対局条件と SPRT の設定は、`rshogi` の自作対局ツール tournament のオプションで指定できます。使い方は [tournament のドキュメント](https://github.com/SH11235/rshogi/blob/d3d51139b4b8acd1b65ffe7a9bc45222e056b5f3/crates/tools/docs/tournament.md) にまとめています。
 
 第7回電竜戦で使った評価関数と、大会の探索パラメータを組み込んだエンジンを、BOOTH で販売しています。
 
