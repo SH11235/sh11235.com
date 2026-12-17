@@ -7,18 +7,18 @@ draft: true
 > 下書きの骨子です。数値は出典の文書から転記したもので、出典は HTML コメントに書いています。
 > 公開前の必須条件: 本文を書いた後の第二レビュー、TODO の解消、公開する起動引数の範囲の決定、出典の HTML コメントの削除 (ページのソースに残り、内部の名前やパスが見えるため)。
 
-![2026 年 5 月の LayerStacks から現在のベストまでのレートの推移](./images/nnue-rating-progress-2026-067f59a2.png)
+![2026 年 5 月の LayerStacks から現在のベストまでのレートの推移](./images/nnue-rating-progress-2026-b1304143.png)
 
-現在の暫定ベスト (Threat 特徴付きの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks ([bullet-shogi](https://github.com/SH11235/bullet-shogi) で学習した 1536-15-32) から **+196 nElo** です。そのうち第7回世界将棋AI電竜戦のモデル (2304-15-64) までが **+107**、電竜戦のモデルから現在のベストまでが **+90** です。
+現在の暫定ベスト (Threat 特徴付きの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks ([bullet-shogi](https://github.com/SH11235/bullet-shogi) で学習した 1536-15-32) から **+196.0 nElo** です。そのうち第7回世界将棋AI電竜戦のモデル (2304-15-64) までが **+106.5**、電竜戦のモデルから現在のベストまでが **+89.5** です。
 
 <!-- 出典: 5 月 → gated50b@1200 +83.9 ±15.2 (直接対決、固定 300k) = experiments/tatara/20260830-g50b1200-vs-v100-general-n300k.md
      gated50b@1200 → QAT 8bucket@1200 +1 ±15 (general、固定 300k) = rshogi/nnue_ledger.md の QAT 8bucket 節
      QAT 8bucket@1200 → x1@1200 −2 ±7 (general、10,000 局、固定 300k) = rshogi/20261102-dl-teacher-x1-milestone-eval/README.md カード 5
      x1@1200 → 2304@1200 +23.6 ±17.6 (Fischer 20+2.5 秒・8 thread、NPS 補正、750 pair で停止) = rshogi/20261105-ft2304-x1-1200-sprt/README.md
-     2304@1200 → AdamW 600 +64 ±22 (固定 300k、1000 局) = rshogi/20261128-b5-sf-optimizer/README.md
-     AdamW 600 → Ranger 600 +6 ±22 (Ranger 600 から見た値、485-469-46) = rshogi/20261130-b1-ranger-onecycle/README.md「対局の結果 (12-04 18:02 完了)」
+     2304@1200 → AdamW 600 +64.0 ±21.5 (生データで集計し直した値 +64.03) (固定 300k、1000 局) = rshogi/20261128-b5-sf-optimizer/README.md
+     AdamW 600 → Ranger 600 +5.8 ±21.5 (生データで +5.75) (Ranger 600 から見た値、485-469-46) = rshogi/20261130-b1-ranger-onecycle/README.md「対局の結果 (12-04 18:02 完了)」
      Ranger 600 → RS-633 600 +19.7 ±22 (固定 300k、1000 局) = rshogi/20261209-screening-chain/README.md の 600 sb 節
-     合計: 83.9+1−2 = 82.9 → +23.6 = 106.5 → +64 = 170.5 → +6 = 176.5 → +19.7 = 196.2
+     合計: 83.9+1−2 = 82.9 → +23.6 = 106.5 → +64.0 = 170.5 → +5.8 = 176.3 → +19.7 = 196.0 (+1 と −2 は小数が残っていないため整数のまま)
      ± は各対局の 95% 区間の二乗和の平方根 (対局どうしは独立と仮定): 2304@1200 まで ±28、RS-633 600 まで ±48 -->
 
 ## Threat 特徴と PSQT: Stockfish の仕組みをそのまま持ち込んだ結果 (2026 年 4〜7 月)

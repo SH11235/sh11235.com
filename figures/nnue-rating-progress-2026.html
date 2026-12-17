@@ -34,7 +34,7 @@
 <svg id="chart" width="1104" height="380"></svg>
 <div class="cards">
   <div class="card">
-    <h2>5 月 → 第7回世界将棋AI電竜戦のモデル<b>+107</b></h2>
+    <h2>5 月 → 第7回世界将棋AI電竜戦のモデル<b>+106.5</b></h2>
     <ul>
       <li>学習器を bullet-shogi から tatara へ移行 (6 月)</li>
       <li>tatara の高速化と学習オプションの追加</li>
@@ -43,7 +43,7 @@
     </ul>
   </div>
   <div class="card">
-    <h2>第7回世界将棋AI電竜戦 → 今のベスト<b>+90</b></h2>
+    <h2>第7回世界将棋AI電竜戦 → 今のベスト<b>+89.5</b></h2>
     <ul>
       <li>構造: 2304-15-64 → 1536-16-64 + Threat 512 (Threat 特徴を FT の部分幅 512 に足し、FT は 1536 に戻す)</li>
       <li>DenseConcat (skip connection 専用の出力をなくし、16 出力すべてを活性化)</li>
@@ -57,7 +57,7 @@
 const pts = [
   ["1536-15-32", "2026-05-04", 0, true, null, "2026 年 5 月の LayerStacks"],
   ["2304-15-64", "2026-11-05", 106.5, true, 28, "第7回電竜戦のモデル"],
-  ["1536-16-64 + Threat 512", "2026-12-12", 196.2, true, 48, "今のベスト (Threat 系)"],
+  ["1536-16-64 + Threat 512", "2026-12-12", 196.0, true, 48, "今のベスト (Threat 系)"],
 ];
 const svg = document.getElementById("chart");
 const W = 1104, H = 380, m = { l: 56, r: 220, t: 28, b: 40 };
@@ -91,7 +91,7 @@ pts.forEach(p => {
 const lab = (p, dx, dy, anchor) => {
   const cx = X(p[1]) + dx, cy = Y(p[2]) + dy;
   const v = el("text", { x: cx, y: cy, "text-anchor": anchor, "font-size": 24, "font-weight": 700, fill: "#191919" });
-  v.appendChild(document.createTextNode((p[2] > 0 ? "+" : "±") + Math.round(p[2])));
+  v.appendChild(document.createTextNode((p[2] > 0 ? "+" : "±") + p[2].toFixed(1)));
   if (p[4]) {
     const t = document.createElementNS(NS, "tspan");
     t.setAttribute("font-size", 16); t.setAttribute("font-weight", 400); t.setAttribute("fill", "#666"); t.setAttribute("dx", 6);
