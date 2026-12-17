@@ -43,7 +43,7 @@
     </ul>
   </div>
   <div class="card">
-    <h2>第7回世界将棋AI電竜戦 → 今のベスト<b>+77</b></h2>
+    <h2>第7回世界将棋AI電竜戦 → 今のベスト<b>+90</b></h2>
     <ul>
       <li>構造: 2304-15-64 → 1536-16-64 + Threat 512 (Threat 特徴を FT の部分幅 512 に足し、FT は 1536 に戻す)</li>
       <li>DenseConcat (skip connection 専用の出力をなくし、16 出力すべてを活性化)</li>
@@ -57,7 +57,7 @@
 const pts = [
   ["1536-15-32", "2026-05-04", 0, true, null, "2026 年 5 月の LayerStacks"],
   ["2304-15-64", "2026-11-05", 106.5, true, 28, "第7回電竜戦のモデル"],
-  ["1536-16-64 + Threat 512", "2026-12-12", 184.2, true, 48, "今のベスト (Threat 系)"],
+  ["1536-16-64 + Threat 512", "2026-12-12", 196.2, true, 48, "今のベスト (Threat 系)"],
 ];
 const svg = document.getElementById("chart");
 const W = 1104, H = 380, m = { l: 56, r: 220, t: 28, b: 40 };
