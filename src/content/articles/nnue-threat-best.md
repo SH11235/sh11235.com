@@ -10,7 +10,7 @@ draft: true
 
 ![2026 年 5 月の LayerStacks から今のベストまでのレートの推移](./images/nnue-rating-progress-2026-f655bb44.png)
 
-- 今のベスト (Threat 特徴つきの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks (bullet-shogi で学習した 1536-15-32) から **+184 nElo** (対局の差をつないだ値、目安 ±48)
+- 今の暫定ベスト (Threat 特徴つきの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks (bullet-shogi で学習した 1536-15-32) から **+184 nElo**
 - そのうち第7回世界将棋AI電竜戦のモデル (2304-15-64) までが **+107**、電竜戦のモデルから今のベストまでが **+77**
 - （user: 書いた動機・一言）
 
