@@ -168,9 +168,3 @@ Threat なしの FT 1536 との比較 (値は左の構成から見た値):
 ## おわりに
 
 （user: 次にやること・感想）
-
-<!-- 加筆の候補 (notes にある、結果が数字で出たもの。入れるかは user):
-     - 王手の局面を除く: 8 月は +9 ±15 で不採用、12 月は +20 ±22 で採用 (rshogi/20260802-incheck-exclusion-160sb、20261209-screening-chain)
-     - 勝敗の重みを途中だけ最大 0.3 混ぜても +2 ±11 (4,000 局) で差なし (rshogi/20261119-1536-screening/wdlmix)
-     - 学習率: one-cycle の最大 8.75e-4 が最良、× 0.5・× 2 は test_acc −0.004〜0.005 (rshogi/20261127-bignnue-lr、20261204-onecycle-200sb)
-     - 重み平均は −1 ±19 で互角 (rshogi/20261102-qat8b-checkpoint-average) -->
