@@ -8,7 +8,7 @@ draft: true
 > 下書きの骨子です。数字は出典の doc から転記したもので、出典は HTML コメントに書いています。
 > 公開前の必須条件: 本文を書いた後の第二レビュー、`（user: …）` と TODO の片付け、公開する起動引数の範囲の決定。
 
-![2026 年 5 月の LayerStacks から今のベストまでのレートの推移](./images/nnue-rating-progress-2026-29a5faef.png)
+![2026 年 5 月の LayerStacks から今のベストまでのレートの推移](./images/nnue-rating-progress-2026-c34afdde.png)
 
 ## リード
 
@@ -59,7 +59,8 @@ draft: true
 
 ### 2. DenseConcat の head
 
-- 中身: SplitSkip は `fc_0` の出力 16 のうち 1 つを shortcut にして活性化を通さない (表記は 1536-15-64)。DenseConcat は shortcut をやめ、16 出力すべてを活性化して `fc_2` に渡す (表記は 1536-16-64)
+- 中身: SplitSkip は FT の次の層の出力 16 のうち 1 つを skip connection にして活性化を通さない (表記は 1536-15-64)。DenseConcat は skip connection 専用の出力をなくし、16 出力すべてを活性化して出力層に渡す (表記は 1536-16-64)。skip connection は、最後の 2 出力の活性化前の差として残る
+<!-- 出典: rshogi crates/rshogi-core/src/nnue/dense_concat.rs の propagate_from_l1 (skip = fc0[14] - fc0[15] を出力に足す)、docs/nnue-supported-architectures の DenseConcat 節 -->
 - 条件: 1536 + Threat 512・200 sb。SplitSkip の head と DenseConcat の head を比べた (trainer は tatara `b13a632`)
 - 固定 30 万 nodes で **nElo +20 ±22** (501 勝 446 敗 53 分、1,000 局)、秒読み 1000ms で **+7 ±22** (464 勝 444 敗 92 分、1,000 局)。どちらも区間は 0 をまたぐ
 - NPS は +2% 前後。学習 loss はどの sb でも 2.3〜2.6% 低い

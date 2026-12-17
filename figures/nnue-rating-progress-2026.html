@@ -45,7 +45,7 @@
     <h2>第7回世界将棋AI電竜戦 → 今のベスト<b>+77</b></h2>
     <ul>
       <li>構造: 2304-15-64 → 1536-16-64 + Threat 512 (Threat 特徴を FT の部分幅 512 に足し、FT は 1536 に戻す)</li>
-      <li>DenseConcat の head (shortcut をやめ、fc_0 の 16 出力をすべて活性化)</li>
+      <li>DenseConcat (skip connection 専用の出力をなくし、16 出力すべてを活性化)</li>
       <li>bucket を進行度の重みから決定的なものへ変更</li>
       <li>FT の重みを i8 に収める (駒・Threat とも)</li>
     </ul>
@@ -107,6 +107,8 @@ const lab = (p, dx, dy, anchor) => {
   const t = 0.5, mx = ax + (bx - ax) * t, my = ay + (by - ay) * t;
   el("text", { x: mx, y: my - 12, "text-anchor": "middle", "font-size": 15, "font-weight": 700, fill: "#1b64be",
     transform: `rotate(${ang} ${mx} ${my})` }, "半年弱かけて tatara を改善");
+  el("text", { x: mx, y: my + 26, "text-anchor": "middle", "font-size": 13, fill: "#1b64be",
+    transform: `rotate(${ang} ${mx} ${my})` }, "並行して Threat 系の構造を検討");
 }
 lab(pts[0], -16, -62, "end");
 lab(pts[1], -16, -38, "end");
