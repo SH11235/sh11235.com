@@ -183,9 +183,13 @@ nnue-pytorch の学習条件から候補を選び、200 sb で 1 つずつ試し
      DenseConcat の accuracy = rshogi/20261126-densecat-1536t512/README.md「学習中の loss・accuracy」(floodgate 851,968 局面、sb 128 で 0.7263 → 0.7269。記録は sb 128 まで) -->
 <!-- 出典: rshogi/20261209-screening-chain/README.md の「結果の一覧」「積み上げた合計」「600 sb」節 -->
 
-### optimizer の選び方
+### optimizer の選び方と学習率のスケジュール
 
-それまでの学習では、optimizer に Ranger を使い、学習率を 1 sb ごとに少しずつ下げていました。11 月に、Stockfish の学習で使われている組み合わせ (optimizer は AdamW、学習率は one-cycle) を試しました。比較のために、optimizer は Ranger のまま、学習率だけを one-cycle にしたものも学習しています。one-cycle は、学習率をいったん最大値まで上げてから下げていく設定です。どちらも 600 sb 学習しました。
+それまでの学習では、optimizer に Ranger を使い、学習率を最初から最大にして、1 sb ごとに一定の割合で少しずつ下げていました。
+
+11 月に、Stockfish の学習で使われている組み合わせを試しました。optimizer は AdamW で、学習率のスケジュールは one-cycle です。one-cycle では、学習率を最大値の 1/25 から始め、学習の最初の数% (下の 2 つでは 3〜5%) で最大値まで上げます。その後は、学習の終わりに向けて、最大値の 1/1000 以下まで下げていきます。
+
+比較のために、optimizer は Ranger のまま、学習率のスケジュールだけを one-cycle にしたものも学習しました。どちらも 600 sb です。
 
 | | AdamW (Stockfish の組み合わせ) | Ranger |
 |---|---|---|
@@ -202,7 +206,8 @@ AdamW は 1 局面あたりの処理が速いものの、1 sb の局面数が多
 
 第7回電竜戦で優勝した水匠は、学習器を tatara に切り替え、RAdam の短い学習でよさそうな構成を探し、構成を決めた後は SGD + momentum で長く学習したと、作者のたややんさんが[動画](https://www.youtube.com/watch?v=YmtEuiGueZY)で話しています (同じ構成で前回の大会のモデルに R +50)。
 
-<!-- それまでの学習 = Ranger、学習率 8.75e-4 から sb ごとに 0.995 倍 (20261128-b5-sf-optimizer の「学習率の予定の比較」、20261130-b1-ranger-onecycle「ranger のまま学習率を one-cycle にした」)。
+<!-- one-cycle の形: AdamW = warmup 5%、開始は最大の 1/25、最後は開始の 1/1000 (20261128-b5-sf-optimizer「条件」)。Ranger = 開始は最大の 1/25、最初の 20 sb (3.3%) で最大、600 sb で最大の 1/1000 まで cosine (20261130-b1-ranger-onecycle「条件」)。
+     <!-- それまでの学習 = Ranger、学習率 8.75e-4 から sb ごとに 0.995 倍 (20261128-b5-sf-optimizer の「学習率の予定の比較」、20261130-b1-ranger-onecycle「ranger のまま学習率を one-cycle にした」)。
      出典: rshogi/20261128-b5-sf-optimizer/README.md「条件」「経過」(1 sb = 2^30 局面、QAT の前後 4.15〜4.16M pos/s)、
      rshogi/20261130-b1-ranger-onecycle/README.md「経過」(1 sb = 4 億局面、3.61M pos/s)「対局の結果 (12-04 18:02 完了)」。
      水匠の optimizer = owner から共有された動画のスライド「水匠の工夫① 評価関数」(学習手法の変更 1〜3、前回と同一アーキテクチャで R +50) -->
