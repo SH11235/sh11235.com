@@ -235,7 +235,7 @@ args=(
   layerstack --layerstack-head dense-concat              # DenseConcat
   --ft-out 1536 --l1 16 --l2 64                          # 1536-16-64
   --bucket-mode spec --bucket-spec 'ownking:4/7+oppking:4/7'  # bucket の分け方 (例は KingRank9 と同じ分け方。お好みで)
-  --threat-profile full --threat-width 512               # Threat を FT の 512 の幅にだけ足す (部分幅)
+  --threat-profile full --threat-width 512               # Threat の重みは FT の 1536 列のうち 512 列にだけ持たせる (部分幅)
   --batch-size 65536 --optimizer ranger                  # optimizer は Ranger
   --lr 8.75e-4 --lr-schedule one-cycle                   # 学習率は one-cycle、最大 8.75e-4 (教師データやバッチに合わせて調整)
   --lr-warmup-pct 0.0333333333                           # 最初の 3.3% (20 sb) で最大まで上げる
