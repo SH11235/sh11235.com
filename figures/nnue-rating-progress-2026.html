@@ -45,7 +45,8 @@
     <h2>第7回世界将棋AI電竜戦 → 今のベスト<b>+77</b></h2>
     <ul>
       <li>構造: 2304-15-64 → 1536-16-64 + Threat 512 (Threat 特徴を FT の部分幅 512 に足し、FT は 1536 に戻す)</li>
-      <li>DenseConcat の head (shortcut をやめ、fc_0 の 16 出力をすべて活性化)、bucket を進行度から玉の段 (16 bucket) へ</li>
+      <li>DenseConcat の head (shortcut をやめ、fc_0 の 16 出力をすべて活性化)</li>
+      <li>bucket を進行度の重みから決定的なものへ変更</li>
       <li>FT の重みを i8 に収める (駒・Threat とも)</li>
     </ul>
   </div>
