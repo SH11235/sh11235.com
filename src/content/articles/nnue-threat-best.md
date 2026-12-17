@@ -8,7 +8,7 @@ draft: true
 > 下書きの骨子です。数字は出典の doc から転記したもので、出典は HTML コメントに書いています。
 > 公開前の必須条件: 本文を書いた後の第二レビュー、`（user: …）` と TODO の片付け、公開する起動引数の範囲の決定。
 
-![2026 年 5 月の LayerStacks から今のベストまでのレートの推移](./images/nnue-rating-progress-2026-96dc0faf.png)
+![2026 年 5 月の LayerStacks から今のベストまでのレートの推移](./images/nnue-rating-progress-2026-f655bb44.png)
 
 ## リード
 
