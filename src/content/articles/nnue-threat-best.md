@@ -251,7 +251,7 @@ args=(
 nnue-train "${args[@]}"
 ```
 
-`--all-optim` の中身と、使ったときの棋力の目安は [tatara の記事](https://note.com/ramu_shogi_dev/n/n44fa570ac214) に書いています。
+`--all-optim` の中身と、使ったときの棋力の目安は [X のポスト](https://x.com/ramu_shogi/status/2117814843277181255) で紹介しています。
 
 <!-- 出典: rshogi/20261209-screening-chain/launch_p600-rs633.json の command (tatara 8258380)。
      除いたもの: --skip-in-check、--ft-qa 255 --ft-weight-qat --ft-weight-qat-start-sb 10 (owner が意図的に伏せる)、--score-drop-abs 4144 (owner が伏せる)、
