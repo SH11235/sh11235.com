@@ -233,19 +233,15 @@ nnue-train --data <教師データ> --feature-set halfka-hm-merged \
   --batch-size 65536 --optimizer ranger --weight-decay 0.0 \
   --lr 8.75e-4 --lr-schedule one-cycle --lr-warmup-pct 0.0333333333 \
   --lr-div-factor 25 --lr-final-div-factor 40 --lr-total-steps 3662400 \
-  --ft-piece-lr-mult 0.25 --threat-lr-mult 0.5 \
-  --wdl 0.0 --win-rate-model --wrm-nnue2score 1200 \
-  --wrm-target-offset 0 --wrm-target-scaling 600 --wrm-in-offset 0 --wrm-in-scaling 600 \
-  --init-ft uniform:fanin --init-l1 uniform:fanin --init-l2 uniform:fanin \
-  --init-l3 uniform:fanin --init-l1-shared zero \
-  --norm-loss --norm-loss-factor 1e-4 --qat dense --all-optim \
+  --wdl 0.0 --win-rate-model --qat dense --all-optim \
   --ft-weight-clamp-i8 --ft-weight-decay 0.02 --threat-weight-clamp-i8 \
   --test-data <検証データ> --test-positions 851968
 ```
 
 <!-- 出典: rshogi/20261209-screening-chain/launch_p600-rs633.json の command (tatara 8258380)。
      除いたもの: --skip-in-check、--ft-qa 255 --ft-weight-qat --ft-weight-qat-start-sb 10 (owner が意図的に伏せる)、--score-drop-abs 4144 (owner が伏せる)、
-     マシン固有の --threads 16 --save-rate 20 --keep-checkpoints 3、パス -->
+     マシン固有の --threads 16 --save-rate 20 --keep-checkpoints 3、パス。
+     owner の指示で外したもの (2026-12-18): --ft-piece-lr-mult 0.25 --threat-lr-mult 0.5 (記事で扱わない)、--wrm-* の 5 つ、--init-* の 5 つ、--norm-loss --norm-loss-factor 1e-4 -->
 
 ## おわりに
 
