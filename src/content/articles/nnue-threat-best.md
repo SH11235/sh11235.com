@@ -49,7 +49,7 @@ draft: true
      experiments/tatara/2026-06-23-threat-profile-reduction-nps-sweep.md「純 threat 軸」(d15、threat 視点 +75.86 ±21.08、333,205 / 602,405 = 0.553)、
      rshogi/20260703-threat-padding-measurement/README.md (学習 pos/s 比 3080 Ti 0.451 / 5090 0.420)、2026-07-05 doc §6 (1536 で 1.74M / 3.79M ≈ 0.46)、
      次元数 = tatara/20260619-threat-feature-set/decision.md。4 月の bullet-shogi の結果 = rshogi/20260912-oss-document-records/nnue-threat-retrospective.md。
-     注意: 当時の対局は FV_SCALE=28 で、後に誤りと訂正されている (rshogi/nnue_ledger.md)。TODO: 記事で触れるか (user) -->
+     注意: 当時の対局は FV_SCALE=28 で、後に誤りと訂正されている (rshogi/nnue_ledger.md)。記事では触れない (owner 2026-12-17) -->
 
 ### Threat の特徴の種類を間引いても、NPS は戻らない
 
