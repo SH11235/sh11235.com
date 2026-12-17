@@ -10,8 +10,6 @@ draft: true
 
 ![2026 年 5 月の LayerStacks から今のベストまでのレートの推移](./images/nnue-rating-progress-2026-f655bb44.png)
 
-## リード
-
 - 今のベスト `RS-633 600` (Threat 特徴つきの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks (bullet-shogi v100-400) から **+184 nElo** (対局の差をつないだ値、目安 ±48)
 - そのうち第7回世界将棋AI電竜戦のモデル (2304-15-64) までが **+107**、電竜戦のモデルから今のベストまでが **+77**
 - （user: 書いた動機・一言）
