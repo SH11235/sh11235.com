@@ -192,7 +192,7 @@ nnue-pytorch の学習条件から候補を選び、200 sb で 1 つずつ試し
 
 それまでの学習では、optimizer に Ranger を使い、学習率を最初から最大にして、1 sb ごとに一定の割合で少しずつ下げていました。
 
-11 月に、Stockfish の学習で使われている組み合わせを試しました。optimizer は AdamW で、学習率のスケジュールは one-cycle です。one-cycle では、学習率を最大値の 1/25 から始め、学習の最初の数% (下の 2 つでは 3〜5%) で最大値まで上げます。その後は、学習の終わりに向けて、最大値の 1/1000 以下まで下げていきます。
+11 月に、その時点の Stockfish の学習の設定 ([vondele/nettest の threats.yaml](https://github.com/vondele/nettest/blob/3d0c03966d196f14765a2086899f076ff74d250b/threats.yaml#L83)) と同じ組み合わせを試しました。optimizer は AdamW で、学習率のスケジュールは one-cycle です。one-cycle では、学習率を最大値の 1/25 から始め、学習の最初の数% (下の 2 つでは 3〜5%) で最大値まで上げます。その後は、学習の終わりに向けて、最大値の 1/1000 以下まで下げていきます。
 
 比較のために、optimizer は Ranger のまま、学習率のスケジュールだけを one-cycle にしたものも学習しました。どちらも 600 sb です。
 
@@ -225,7 +225,7 @@ AdamW は 1 局面あたりの処理が速いものの、1 sb の局面数が多
 - DenseConcat (1536-15-64 → 1536-16-64)
 - FT の i8 化 (駒と Threat の重みを i8 に収める)
 
-今のベストの学習で使った [tatara](https://github.com/SH11235/tatara) の起動オプションのひな形です。
+学習で使った [tatara](https://github.com/SH11235/tatara) の起動オプションのひな形です。
 
 ```bash
 args=(
@@ -252,7 +252,6 @@ args=(
 nnue-train "${args[@]}"
 ```
 
-`--all-optim` の中身と、使ったときの棋力の目安は [X のポスト](https://x.com/ramu_shogi/status/2117814843277181255) で紹介しています。
 
 <!-- 出典: rshogi/20261209-screening-chain/launch_p600-rs633.json の command (tatara 8258380)。
      除いたもの: --skip-in-check、--ft-qa 255 --ft-weight-qat --ft-weight-qat-start-sb 10 (owner が意図的に伏せる)、--score-drop-abs 4144 (owner が伏せる)、
@@ -260,4 +259,3 @@ nnue-train "${args[@]}"
      owner の指示で外したもの (2026-12-18): --ft-piece-lr-mult 0.25 --threat-lr-mult 0.5 (記事で扱わない)、--wrm-* の 5 つ、--init-* の 5 つ、--norm-loss --norm-loss-factor 1e-4 -->
 
 ## おわりに
-
