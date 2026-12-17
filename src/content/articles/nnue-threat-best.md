@@ -2,6 +2,7 @@
 title: 将棋 NNUE の今のベスト（Threat 特徴つき LayerStacks）の構成と学習条件
 date: 2026-12-17
 description: 自作将棋エンジン rshogi の評価関数で、今いちばん強い Threat 特徴つき LayerStacks の構成と学習条件、2026 年 5 月からのレートの伸び
+ogImage: /images/nnue-threat-best-og.png
 draft: true
 ---
 > 下書きの骨子です。数値は出典の文書から転記したもので、出典は HTML コメントに書いています。
