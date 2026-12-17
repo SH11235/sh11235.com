@@ -36,6 +36,11 @@ draft: true
 - 構造: LayerStacks の FT の入力に、駒の特徴 (HalfKA_hm、73,305 次元) と Threat の特徴 (216,720 次元) を連結する。Threat は FT の全幅に入れる
 - 学習: 400 sb。比較対象は当時のベストモデル（LayerStacks、FT 1536）
 
+Stockfish は Threat を入れたときに FT を 3072 から 1024 に縮めています。それに倣って、FT を 1536 から 768 まで縮めて試しました。
+
+<!-- 出典: Stockfish commit 8e5392d7 (2025-11-11、SFNNv10 with Threat Inputs) で TransformedFeatureDimensionsBig 3072 → 1024。
+     rshogi-notes rshogi/20260826-stockfish-knowledge-survey/threat-inputs-deep-dive.md §3 (threat 入力は入力層に容量を移すので L1 3072→1024 に縮めて成立) -->
+
 表の値は Threat 側から見た値:
 
 | FT 幅 | 深さ 15 固定 | 秒読み 1000ms | NPS (相手比) |
