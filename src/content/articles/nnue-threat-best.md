@@ -204,7 +204,7 @@ nnue-pytorch の学習条件から候補を選び、200 sb で 1 つずつ試し
 
 AdamW は 1 局面あたりの処理が速いものの、1 sb の局面数が多く、同じ 600 sb で 2.7 倍の局面を学習します。そのため、学習時間は Ranger の 2.4 倍かかりました。候補の絞り込みは、学習時間の短い Ranger で進めるのがよさそうです。仕上げの学習では、別の optimizer を試す余地があります。
 
-第7回電竜戦で優勝した水匠は、学習器を tatara に切り替え、RAdam の短い学習でよさそうな構成を探し、構成を決めた後は SGD + momentum で長く学習したと、作者のたややんさんが[動画](https://www.youtube.com/watch?v=YmtEuiGueZY)で話しています (同じ構成で前回の大会のモデルに R +50)。
+第7回電竜戦で優勝した水匠は、学習器を tatara に切り替え、RAdam (Ranger から Lookahead を除いた optimizer) の短い学習でよさそうな構成を探し、構成を決めた後は SGD + momentum で長く学習したと、作者のたややんさんが[動画](https://www.youtube.com/watch?v=YmtEuiGueZY)で話しています (同じ構成で前回の大会のモデルに R +50)。
 
 <!-- one-cycle の形: AdamW = warmup 5%、開始は最大の 1/25、最後は開始の 1/1000 (20261128-b5-sf-optimizer「条件」)。Ranger = 開始は最大の 1/25、最初の 20 sb (3.3%) で最大、600 sb で最大の 1/1000 まで cosine (20261130-b1-ranger-onecycle「条件」)。
      <!-- それまでの学習 = Ranger、学習率 8.75e-4 から sb ごとに 0.995 倍 (20261128-b5-sf-optimizer の「学習率の予定の比較」、20261130-b1-ranger-onecycle「ranger のまま学習率を one-cycle にした」)。
