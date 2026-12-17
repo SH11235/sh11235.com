@@ -228,17 +228,16 @@ args=(
   --output /path/to/run_dir --net-id my-net
   --batches-per-superbatch 6104 --superbatches 600       # 600 sb (1 sb は 65,536 × 6,104 局面)
   layerstack --layerstack-head dense-concat              # DenseConcat
-  --fv-scale 14
   --ft-out 1536 --l1 16 --l2 64                          # 1536-16-64
   --bucket-mode spec --bucket-spec 'ownking:4/7+oppking:4/7'  # bucket の分け方 (例は KingRank9 と同じ分け方。お好みで)
   --threat-profile full --threat-width 512               # Threat を FT の 512 の幅にだけ足す (部分幅)
-  --batch-size 65536 --optimizer ranger --weight-decay 0.0    # optimizer は Ranger
+  --batch-size 65536 --optimizer ranger                  # optimizer は Ranger
   --lr 8.75e-4 --lr-schedule one-cycle                   # 学習率は one-cycle、最大 8.75e-4
   --lr-warmup-pct 0.0333333333                           # 最初の 3.3% (20 sb) で最大まで上げる
   --lr-div-factor 25 --lr-final-div-factor 40            # 開始は最大の 1/25、最後は最大の 1/1000
   --lr-total-steps 3662400                               # 更新回数の合計 (600 × 6,104)
-  --wdl 0.0 --win-rate-model --qat dense --all-optim
-  --ft-weight-clamp-i8 --ft-weight-decay 0.02            # 駒の FT の重みを i8 に収める
+  --qat dense --all-optim
+  --ft-weight-clamp-i8 --ft-weight-decay 0.02            # 駒の FT の重みを i8 に収める (重みを小さく保つ weight decay と組で使う)
   --threat-weight-clamp-i8                               # Threat の重みを i8 に収める
   --test-data /path/to/validation.psv                    # 検証データ (例: 山岡さんが公開している floodgate の上位の棋譜の局面)
 )
