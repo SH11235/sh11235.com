@@ -14,7 +14,7 @@
   }
   html, body { margin: 0; background: var(--surface); }
   body {
-    width: 1200px; height: 770px; box-sizing: border-box; padding: 36px 48px 28px;
+    width: 1200px; height: 720px; box-sizing: border-box; padding: 36px 48px 28px;
     font-family: "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; color: var(--text);
   }
   h1 { font-size: 30px; margin: 0 0 6px; font-weight: 700; letter-spacing: 0.01em; }
@@ -34,29 +34,27 @@
 <svg id="chart" width="1104" height="380"></svg>
 <div class="cards">
   <div class="card">
-    <h2>5 月 → 電竜戦 7 のモデル<b>+107</b></h2>
+    <h2>5 月 → 第7回世界将棋AI電竜戦のモデル<b>+107</b></h2>
     <ul>
-      <li>学習器を bullet-shogi から tatara へ移行 (6 月)</li>
+      <li>学習器を bullet-shogi から tatara へ移行 (6 月)。その後も tatara の高速化と学習オプションの追加を重ねる</li>
       <li>構造: 1536-15-32 → 2304-15-64 (FT 1536 → 2304、L2 32 → 64)</li>
       <li>QAT、進行度の bucket 9 → 8</li>
     </ul>
   </div>
   <div class="card">
-    <h2>電竜戦 7 → 今のベスト<b>+77</b></h2>
+    <h2>第7回世界将棋AI電竜戦 → 今のベスト<b>+77</b></h2>
     <ul>
       <li>構造: 2304-15-64 → 1536-16-64 + Threat 512 (Threat 特徴を FT の部分幅 512 に足し、FT は 1536 に戻す)</li>
       <li>DenseConcat の head (shortcut をやめ、fc_0 の 16 出力をすべて活性化)、bucket を進行度から玉の段 (16 bucket) へ</li>
-      <li>nnue-pytorch・Stockfish から取り込んだ学習条件 (one-cycle、重みを i8 に収める、王手の局面を除く ほか)</li>
+      <li>FT の重みを i8 に収める (駒・Threat とも)</li>
     </ul>
   </div>
 </div>
-<p class="note">別々の対局の差を足し合わせた値で、5 月のモデルとの直接対決ではない。対局は固定 30 万 nodes (1 thread) が主で、1536-15-64 → 2304-15-64 の区間だけ Fischer 20+2.5 秒・8 thread。
-各対局は同じエンジン同士で、探索の改善は含まない。± は各対局の 95% 区間を二乗和で合わせた目安。</p>
 <script>
 // [arch label, ISO date, cumulative nElo, milestone?, ±, milestone title]
 const pts = [
   ["1536-15-32", "2026-05-04", 0, true, null, "2026 年 5 月の LayerStacks"],
-  ["2304-15-64", "2026-11-05", 106.5, true, 28, "電竜戦 7 のモデル"],
+  ["2304-15-64", "2026-11-05", 106.5, true, 28, "第7回世界将棋AI電竜戦のモデル"],
   ["1536-16-64 + Threat 512", "2026-12-12", 184.2, true, 48, "今のベスト (Threat 系)"],
 ];
 const svg = document.getElementById("chart");
@@ -101,6 +99,14 @@ const lab = (p, dx, dy, anchor) => {
   el("text", { x: cx, y: cy + 21, "text-anchor": anchor, "font-size": 15, "font-weight": 700, fill: "#191919" }, p[5]);
   el("text", { x: cx, y: cy + 40, "text-anchor": anchor, "font-size": 13.5, fill: "#666" }, p[0]);
 };
+// tatara の改善の期間を、5 月の点から電竜戦のモデルへの線に沿って書く
+{
+  const ax = X(pts[0][1]), ay = Y(pts[0][2]), bx = X(pts[1][1]), by = Y(pts[1][2]);
+  const ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
+  const t = 0.5, mx = ax + (bx - ax) * t, my = ay + (by - ay) * t;
+  el("text", { x: mx, y: my - 12, "text-anchor": "middle", "font-size": 15, "font-weight": 700, fill: "#1b64be",
+    transform: `rotate(${ang} ${mx} ${my})` }, "半年弱かけて tatara を改善");
+}
 lab(pts[0], -16, -62, "end");
 lab(pts[1], -16, -38, "end");
 lab(pts[2], 18, -8, "start");
