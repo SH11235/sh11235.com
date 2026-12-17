@@ -142,7 +142,7 @@ FT をさらに広げた 6144 + Threat 3072 も試しました。ヘッドをど
      Stockfish と同じ形 = Stockfish e33bb26e (2026-07-03、SFNNv15) 以降の nnue_architecture.h (fc_0 の全出力を活性化し、skip_0 = fc_0_out[N-2] - fc_0_out[N-1] を出力に足す)。
      それより前は fc_0 の末尾 1 出力を skip 専用にしていた。層の大きさと量子化のシフト量は異なる (別エージェントで照合済み) -->
 
-1536 + Threat 512 を 200 sb 学習し、SplitSkip のヘッドと DenseConcat のヘッドを比べました。30 万ノード固定で **nElo +20 ±22** (501 勝 446 敗 53 分、1,000 局)、秒読み 1000ms で **+7 ±22** (464 勝 444 敗 92 分、1,000 局) です。どちらも誤差範囲は 0 をまたぎます。NPS は +2% 前後で、学習時の損失はどの sb でも 2.3〜2.6% 低くなりました。
+1536 + Threat 512 を 200 sb 学習し、SplitSkip と DenseConcat を比べました。検証局面での accuracy はほぼ同じ (sb 128 で 0.7263 と 0.7269) で、NPS は DenseConcat の方が 2% 前後高かったので、DenseConcat を採用しました。対局でも、30 万ノード固定で **+20 ±22**、秒読み 1000ms で **+7 ±22** (どちらも 1,000 局) と、DenseConcat が負ける結果は出ていません。
 
 <!-- 出典: rshogi/20261126-densecat-1536t512/README.md の「結果: カード A」「カード B」「まとめ」「NPS」節。表記の数え方 (中央の数は shortcut を除いた fc_0 の活性化出力の数) は rshogi docs/build.md -->
 
@@ -160,7 +160,7 @@ nnue-pytorch の学習条件から候補を選び、200 sb で 1 つずつ試し
 
 採用した条件のうち、次の 2 つを紹介します。
 
-- 駒の FT の重みを i8 に収める (**+4.7 ±22**、1,000 局)
+- 駒の FT の重みを i8 に収める (**+4.7 ±22**、1,000 局)。重みが i8 に収まっていると、rshogi は駒の FT を int8 で持って足すので、NPS も上がります (1 スレッドで +4.8%)
 - Threat の重みを i8 に収める (**+15 ±22**、1,000 局)
 
 採用しなかった条件も載せておきます。
@@ -169,6 +169,8 @@ nnue-pytorch の学習条件から候補を選び、200 sb で 1 つずつ試し
 - 評価値と勝敗が食い違う局面を間引く (−11 ±15、2,000 局)
 - FT の初期値の幅を駒と Threat で別に決める (−0.2 ±15、2,000 局)
 
+<!-- FT の i8 の NPS = rshogi PR #1780 (2026-12-09、Zen 5・1 thread・search_only_ab、駒 FT が ±127 に収まる 1536 net で NPS +4.81%)。
+     DenseConcat の accuracy = rshogi/20261126-densecat-1536t512/README.md「学習中の loss・accuracy」(floodgate 851,968 局面、sb 128 で 0.7263 → 0.7269。記録は sb 128 まで) -->
 <!-- 出典: rshogi/20261209-screening-chain/README.md の「結果の一覧」「積み上げた合計」「600 sb」節 -->
 
 ### optimizer の選び方
@@ -188,7 +190,38 @@ nnue-pytorch の学習条件から候補を選び、200 sb で 1 つずつ試し
 
 ## まとめ
 
-- TODO: 最後に作る (構成と学習条件の一覧、公開する起動引数の範囲)
+今のベストに効いた変更のうち、代表的なものは次の 3 つです。
+
+- 部分幅の Threat の導入 (1536-15-64 に Threat 512 を足す)
+- DenseConcat (1536-15-64 → 1536-16-64)
+- FT の i8 化 (駒と Threat の重みを i8 に収める)
+
+今のベストの学習で使った [tatara](https://github.com/SH11235/tatara) の起動オプションです (一部を除いています)。
+
+```
+nnue-train --data <教師データ> --dual-label-psv gated --feature-set halfka-hm-merged \
+  --output <出力先> --net-id <net の名前> \
+  --batches-per-superbatch 6104 --superbatches 600 \
+  layerstack --layerstack-head dense-concat --fv-scale 14 \
+  --ft-out 1536 --l1 16 --l2 64 --num-buckets 16 \
+  --bucket-mode spec --bucket-spec ownking:2/3/7+oppking:2/3/7 \
+  --threat-profile full --threat-width 512 \
+  --batch-size 65536 --optimizer ranger --weight-decay 0.0 \
+  --lr 8.75e-4 --lr-schedule one-cycle --lr-warmup-pct 0.0333333333 \
+  --lr-div-factor 25 --lr-final-div-factor 40 --lr-total-steps 3662400 \
+  --ft-piece-lr-mult 0.25 --threat-lr-mult 0.5 \
+  --wdl 0.0 --win-rate-model --wrm-nnue2score 1200 \
+  --wrm-target-offset 0 --wrm-target-scaling 600 --wrm-in-offset 0 --wrm-in-scaling 600 \
+  --init-ft uniform:fanin --init-l1 uniform:fanin --init-l2 uniform:fanin \
+  --init-l3 uniform:fanin --init-l1-shared zero \
+  --norm-loss --norm-loss-factor 1e-4 --qat dense --all-optim \
+  --ft-weight-clamp-i8 --ft-weight-decay 0.02 --threat-weight-clamp-i8 \
+  --test-data <検証データ> --test-positions 851968
+```
+
+<!-- 出典: rshogi/20261209-screening-chain/launch_p600-rs633.json の command (tatara 8258380)。
+     除いたもの: --skip-in-check、--ft-qa 255 --ft-weight-qat --ft-weight-qat-start-sb 10 (owner が意図的に伏せる)、--score-drop-abs 4144 (要 owner 確認)、
+     マシン固有の --threads 16 --save-rate 20 --keep-checkpoints 3、パス -->
 
 ## おわりに
 
