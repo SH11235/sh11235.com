@@ -134,9 +134,9 @@ FT をさらに広げた 6144 + Threat 3072 も試しました。ヘッドをど
 
 ### FT の次の層の出力をすべて活性化する (DenseConcat)
 
-FT の次の層には 16 個の出力があります。これまでの構造では、そのうち 1 つを skip connection にして活性化を通さず、残りの 15 個だけを活性化して出力層に渡していました (表記は 1536-15-64)。tatara では、この構造を SplitSkip と呼んでいます。
+1536-15-64 と表記するモデルでは、FT の次の層に 16 個の出力があり、そのうち 1 つを skip connection にして活性化を通さず、残りの 15 個だけを活性化して出力層に渡します。表記の中央の 15 は、この活性化する出力の数です。tatara では、この構造を SplitSkip と呼んでいます。
 
-これを、skip connection 専用の出力をなくし、16 個の出力すべてを活性化して出力層に渡す構造に変えました (表記は 1536-16-64)。skip connection は、最後の 2 出力の活性化前の差として残ります。tatara では、この構造を DenseConcat と呼んでいます。
+これを、skip connection 専用の出力をなくし、16 個の出力すべてを活性化して出力層に渡す構造に変えました。表記は 1536-16-64 になります。skip connection は、最後の 2 出力の活性化前の差として残ります。tatara では、この構造を DenseConcat と呼んでいます。
 
 <!-- 出典: rshogi crates/rshogi-core/src/nnue/dense_concat.rs の propagate_from_l1 (skip = fc0[14] - fc0[15] を出力に足す)、docs/nnue-supported-architectures の DenseConcat 節 -->
 
