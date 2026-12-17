@@ -9,7 +9,7 @@ draft: true
 
 ![2026 年 5 月の LayerStacks から現在のベストまでのレートの推移](./images/nnue-rating-progress-2026-067f59a2.png)
 
-- 現在の暫定ベスト (Threat 特徴付きの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks (bullet-shogi で学習した 1536-15-32) から **+196 nElo**
+- 現在の暫定ベスト (Threat 特徴付きの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks ([bullet-shogi](https://github.com/SH11235/bullet-shogi) で学習した 1536-15-32) から **+196 nElo**
 - そのうち第7回世界将棋AI電竜戦のモデル (2304-15-64) までが **+107**、電竜戦のモデルから現在のベストまでが **+90**
 - （user: 書いた動機・一言）
 
@@ -26,7 +26,7 @@ draft: true
 ## Threat 特徴と PSQT: Stockfish の仕組みをそのまま持ち込んだ結果 (2026 年 4〜7 月)
 
 - Threat 特徴 (盤上の駒同士の利きの関係を NNUE の入力に加える) と PSQT (駒の位置ごとの値を出力に直接足す項) は、どちらも Stockfish の NNUE で採用されている仕組み
-- 4 月から bullet-shogi と tatara で将棋に持ち込んで試した。暫定の結論は「将棋にはそのまま持ち込めない」だった
+- 4 月から bullet-shogi と [tatara](https://github.com/SH11235/tatara) で将棋に持ち込んで試した。暫定の結論は「将棋にはそのまま持ち込めない」だった
   - Threat: 深さを固定すると強いが、NPS が大きく落ちて秒読みでは負ける
   - PSQT: 精度が上がらない
 - （user: 当時の受け止め・一言）
