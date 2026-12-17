@@ -120,7 +120,7 @@ Threat なしの FT 1536 との比較 (値は左の構成から見た値):
 
 2304 の 3 行は、学習条件が 1536 と異なります (電竜戦モデルの学習条件、進行度 8 bucket)。2304 (Threat なし) は、大会で使ったモデルそのものではなく、その学習 (1200 sb) の 200 sb 時点のモデルです。
 
-FT をさらに広げた 6144 + Threat 3072 (DenseConcat) も試しました。1536 + Threat 512 (DenseConcat) に対して 30 万ノード固定で −22 ±30 (500 局) で、NPS は 0.46 倍でした。
+FT をさらに広げた 6144 + Threat 3072 も試しました。ヘッドをどちらも後述の DenseConcat にして比べると、1536 + Threat 512 に対して 30 万ノード固定で −22 ±30 (500 局) で、NPS は 0.46 倍でした。
 
 <!-- 出典: 上の表 = rshogi/20261121-threat-design-space/README.md「結果 (2026-11-23 06:16 時点…)」(部分幅 vs capdrop・全幅 vs capdrop・部分幅 vs 全幅。全幅の行の値は 部分幅 vs 全幅 の符号を反転)、
      NPS: 部分幅 0.79 (ms-a2)、全幅 0.65 (ms-a2、1.13M / 1.73M)、部分幅 / 全幅 = 2.44M / 2.06M = 1.18 → 全幅は 0.85。
@@ -132,9 +132,11 @@ FT をさらに広げた 6144 + Threat 3072 (DenseConcat) も試しました。1
 
 ## Threat に関係なく活かせる知見
 
-### DenseConcat のヘッド構造
+### FT の次の層の出力をすべて活性化する (DenseConcat)
 
-SplitSkip は、FT の次の層にある 16 個の出力のうち 1 つを skip connection にして、活性化を通しません (表記は 1536-15-64)。DenseConcat は skip connection 専用の出力をなくし、16 出力すべてを活性化して出力層に渡します (表記は 1536-16-64)。skip connection は、最後の 2 出力の活性化前の差として残ります。
+FT の次の層には 16 個の出力があります。これまでの構造では、そのうち 1 つを skip connection にして活性化を通さず、残りの 15 個だけを活性化して出力層に渡していました (表記は 1536-15-64)。tatara では、この構造を SplitSkip と呼んでいます。
+
+これを、skip connection 専用の出力をなくし、16 個の出力すべてを活性化して出力層に渡す構造に変えました (表記は 1536-16-64)。skip connection は、最後の 2 出力の活性化前の差として残ります。tatara では、この構造を DenseConcat と呼んでいます。
 
 <!-- 出典: rshogi crates/rshogi-core/src/nnue/dense_concat.rs の propagate_from_l1 (skip = fc0[14] - fc0[15] を出力に足す)、docs/nnue-supported-architectures の DenseConcat 節 -->
 
