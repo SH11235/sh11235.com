@@ -5,13 +5,12 @@ description: 自作将棋エンジン rshogi の評価関数で、今いちば�
 draft: true
 ---
 > 下書きの骨子です。数値は出典の文書から転記したもので、出典は HTML コメントに書いています。
-> 公開前の必須条件: 本文を書いた後の第二レビュー、`（user: …）` と TODO の解消、公開する起動引数の範囲の決定、出典の HTML コメントの削除 (ページのソースに残り、内部の名前やパスが見えるため)。
+> 公開前の必須条件: 本文を書いた後の第二レビュー、TODO の解消、公開する起動引数の範囲の決定、出典の HTML コメントの削除 (ページのソースに残り、内部の名前やパスが見えるため)。
 
 ![2026 年 5 月の LayerStacks から現在のベストまでのレートの推移](./images/nnue-rating-progress-2026-067f59a2.png)
 
 - 現在の暫定ベスト (Threat 特徴付きの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks ([bullet-shogi](https://github.com/SH11235/bullet-shogi) で学習した 1536-15-32) から **+196 nElo**
 - そのうち第7回世界将棋AI電竜戦のモデル (2304-15-64) までが **+107**、電竜戦のモデルから現在のベストまでが **+90**
-- （user: 書いた動機・一言）
 
 <!-- 出典: 5 月 → gated50b@1200 +83.9 ±15.2 (直接対決、固定 300k) = experiments/tatara/20260830-g50b1200-vs-v100-general-n300k.md
      gated50b@1200 → QAT 8bucket@1200 +1 ±15 (general、固定 300k) = rshogi/nnue_ledger.md の QAT 8bucket 節
@@ -28,8 +27,6 @@ draft: true
 Threat 特徴と PSQT は、どちらも Stockfish の NNUE で採用されている仕組みです。Threat 特徴は盤上の駒同士の利きの関係を NNUE の入力に加えるもので、PSQT は駒の位置ごとの値を出力に直接足す項です。
 
 4 月から bullet-shogi と [tatara](https://github.com/SH11235/tatara) で、この 2 つを将棋に持ち込んで試しました。暫定の結論は「将棋にはそのまま持ち込めない」でした。Threat は深さを固定すると強いものの、NPS が大きく落ちて秒読みでは負けます。PSQT は精度が上がりませんでした。
-
-（user: 当時の受け止め・一言）
 
 ### Threat を FT の全幅に入れると、秒読みで負ける
 
@@ -174,4 +171,3 @@ Threat なしの FT 1536 との比較 (値は左の構成から見た値):
 
 ## おわりに
 
-（user: 次にやること・感想）
