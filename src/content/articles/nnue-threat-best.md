@@ -229,7 +229,7 @@ nnue-train --data <教師データ> --dual-label-psv gated --feature-set halfka-
 ```
 
 <!-- 出典: rshogi/20261209-screening-chain/launch_p600-rs633.json の command (tatara 8258380)。
-     除いたもの: --skip-in-check、--ft-qa 255 --ft-weight-qat --ft-weight-qat-start-sb 10 (owner が意図的に伏せる)、--score-drop-abs 4144 (要 owner 確認)、
+     除いたもの: --skip-in-check、--ft-qa 255 --ft-weight-qat --ft-weight-qat-start-sb 10 (owner が意図的に伏せる)、--score-drop-abs 4144 (owner が伏せる)、
      マシン固有の --threads 16 --save-rate 20 --keep-checkpoints 3、パス -->
 
 ## おわりに
