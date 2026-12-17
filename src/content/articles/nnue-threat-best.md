@@ -25,18 +25,17 @@ draft: true
 
 ## Threat 特徴と PSQT: Stockfish の仕組みをそのまま持ち込んだ結果 (2026 年 4〜7 月)
 
-- Threat 特徴 (盤上の駒同士の利きの関係を NNUE の入力に加える) と PSQT (駒の位置ごとの値を出力に直接足す項) は、どちらも Stockfish の NNUE で採用されている仕組み
-- 4 月から bullet-shogi と [tatara](https://github.com/SH11235/tatara) で将棋に持ち込んで試した。暫定の結論は「将棋にはそのまま持ち込めない」だった
-  - Threat: 深さを固定すると強いが、NPS が大きく落ちて秒読みでは負ける
-  - PSQT: 精度が上がらない
-- （user: 当時の受け止め・一言）
+Threat 特徴と PSQT は、どちらも Stockfish の NNUE で採用されている仕組みです。Threat 特徴は盤上の駒同士の利きの関係を NNUE の入力に加えるもので、PSQT は駒の位置ごとの値を出力に直接足す項です。
+
+4 月から bullet-shogi と [tatara](https://github.com/SH11235/tatara) で、この 2 つを将棋に持ち込んで試しました。暫定の結論は「将棋にはそのまま持ち込めない」でした。Threat は深さを固定すると強いものの、NPS が大きく落ちて秒読みでは負けます。PSQT は精度が上がりませんでした。
+
+（user: 当時の受け止め・一言）
 
 ### Threat を FT の全幅に入れると、秒読みで負ける
 
-- 構造: LayerStacks の FT の入力に、駒の特徴 (HalfKA_hm、73,305 次元) と Threat の特徴 (216,720 次元) を連結する。Threat は FT の全幅に入れる
-- 学習: 400 sb。比較対象は当時のベストモデル（LayerStacks、FT 1536）
+LayerStacks の FT の入力に、駒の特徴 (HalfKA_hm、73,305 次元) と Threat の特徴 (216,720 次元) をつなぎました。Threat は FT の全幅に入ります。
 
-Stockfish は Threat を入れたときに FT を 3072 から 1024 に縮めています。それに倣って、FT を 1536 から 768 まで縮めて試しました。
+Stockfish は Threat を入れたときに FT を 3072 から 1024 に縮めています。それに倣って、FT を 1536 から 768 まで縮めて試しました。どれも 400 sb 学習し、当時のベストモデル (Threat なしの LayerStacks、FT 1536) と対局させています。
 
 <!-- 出典: Stockfish commit 8e5392d7 (2025-11-11、SFNNv10 with Threat Inputs) で TransformedFeatureDimensionsBig 3072 → 1024。
      rshogi-notes rshogi/20260826-stockfish-knowledge-survey/threat-inputs-deep-dive.md §3 (threat 入力は入力層に容量を移すので L1 3072→1024 に縮めて成立) -->
@@ -49,12 +48,14 @@ Stockfish は Threat を入れたときに FT を 3072 から 1024 に縮めて�
 | 1024 | **+32.7 ±13.9** (2,392 局) | **−60 ±34** (400 局) | 0.631 |
 | 1536 | **+42.2 ±15.9** (1,830 局) | **−45 ±34** (399 局) | 0.554 |
 
-- 同じ FT 1024 で Threat の有無だけを変えると、深さ 15 固定で **+75.9 ±21.1** (1,045 局)。NPS は Threat なしの **0.553 倍**
-- 学習速度も Threat なしの 0.42〜0.46 倍
+深さを固定すると、どの幅でも Threat つきが勝ちました。一方、秒読みではどの幅でも負けています。NPS が相手の 0.55〜0.69 倍まで落ち、深さ固定での得を打ち消すためです。
+
+同じ FT 1024 で Threat の有無だけを変えると、深さ 15 固定で **+75.9 ±21.1** (1,045 局) でしたが、NPS は Threat なしの **0.553 倍**でした。学習の速さも Threat なしの 0.42〜0.46 倍に落ちます。
+
 <!-- 出典: experiments/tatara/2026-07-05-threat-width-longrun.md §5「d15 等深さ SPRT vs ftfact-400」「byoyomi 1000ms」表 (FV_SCALE=28、1 thread/Hash256、ply32)、
      experiments/tatara/2026-06-23-threat-profile-reduction-nps-sweep.md「純 threat 軸」(d15、threat 視点 +75.86 ±21.08、333,205 / 602,405 = 0.553)、
      rshogi/20260703-threat-padding-measurement/README.md (学習 pos/s 比 3080 Ti 0.451 / 5090 0.420)、2026-07-05 doc §6 (1536 で 1.74M / 3.79M ≈ 0.46)、
-     次元数 = tatara/20260619-threat-feature-set/decision.md。4 月の bullet-shogi の結果 = rshogi/20260912-oss-document-records/nnue-threat-retrospective.md。
+     次元数 = tatara/20260619-threat-feature-set/decision.md。4 月の bullet-shogi の結果 = rshogi/20260912-oss-document-records/nnue-threat-retrospective.md。秒読みで負けた理由 = 2026-07-05 doc §5 (等深さの得が NPS の実時間ハンデに食われる)。
      注意: 当時の対局は FV_SCALE=28 で、後に誤りと訂正されている (rshogi/nnue_ledger.md)。記事では触れない (owner 2026-12-17) -->
 
 ### Threat の特徴の種類を間引いても、NPS は戻らない
