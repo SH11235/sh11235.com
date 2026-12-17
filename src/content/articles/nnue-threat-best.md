@@ -144,7 +144,7 @@ Threat なしの FT 1536 との比較 (値は左の構成から見た値):
 - 採る線は試す前に決めた (事前登録)
 <!-- 出典: rshogi/20261209-screening-chain/README.md の「結果の一覧」「積み上げた合計」「600 sb」節 -->
 
-### optimizer と学習率の予定
+### optimizer の選び方
 
 - Stockfish の組 (AdamW・one-cycle 最大 4e-4) を真似て 600 sb 学習した。約 6400 億局面、RTX 5090 で約 45 時間。電竜戦のモデルに固定 30 万 nodes で **+64 ±22**
 - Ranger・one-cycle で 600 sb 学習した net は、AdamW の net と互角 (**+6 ±22**、Ranger の net から見た値)。約 2400 億局面、約 18.5 時間
