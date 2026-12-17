@@ -150,9 +150,19 @@ FT をさらに広げた 6144 + Threat 3072 も試しました。ヘッドをど
 
 bucket の分け方は、進行度の重みを使う方法ではなく、盤面だけで一意に決まる方法に変えました (現在は両玉の段で分ける 16 bucket)。理由は 2 つあります。主な理由は、アプリで配布するときに、進行度の重みファイルも一緒に配るのが気になったことです。もう 1 つは、実験を重ねるうちに、進行度の重みを使わなくても精度が出る条件が見つかったことです。
 
+tatara では、bucket の分け方を起動オプション (`--bucket-mode spec --bucket-spec`) で自由に指定できます。書き方は [tatara の文書](https://github.com/SH11235/tatara/blob/484a5a293fa6b063f3f104628c2b243876857513/docs/training-quickstart.ja.md#L119) にあります。
+
 どの分け方がよいかは、手元の教師データの分布や学習条件によって変わるので、各々で微調整されるとよいと思います。
 
 <!-- 出典: rshogi/20261118-board-count-buckets/README.md の 9-2・9-3・9-5 (進行度 8 bucket に一般 +12 ±11、4,000 局) -->
+
+### 教師データの評価値を付け直すときは、評価値だけのファイルを持つ
+
+教師データの評価値を別のモデルで付け直すとき、局面ごと書き出すと、同じ局面の教師データを何重にも持つことになります。tatara では、付け直した評価値だけを別のファイル (1 局面 2 バイト、元の教師データと同じ順) に書き出し、学習のときに `--score-override` で元の教師データに重ねて使えます。PSV は 1 局面 40 バイトなので、付け直しを 1 回増やしても、増える容量は元の教師データの 5% で済みます。
+
+<!-- 出典: tatara docs/training-quickstart.ja.md「教師 pool のリスコア (score sidecar)」(--rescore-input / --rescore-output で little-endian i16 の <入力名>.scores.i16 を入力順に 1 record 1 score)、
+     「score sidecar(--score-override)はレコード数で対応づける」。tatara 484a5a29 で確認。PSV 40 B/局面。
+     owner の教師は第二ラベルを PSV の中に持つ dual-label PSV (--dual-label-psv gated) で、まとめのひな形からは外した (owner 2026-12-18) -->
 
 ### nnue-pytorch から取り込んだ条件を 200 sb で 1 つずつ試す
 
@@ -205,15 +215,15 @@ AdamW は 1 局面あたりの処理が速いものの、1 sb の局面数が多
 - DenseConcat (1536-15-64 → 1536-16-64)
 - FT の i8 化 (駒と Threat の重みを i8 に収める)
 
-今のベストの学習で使った [tatara](https://github.com/SH11235/tatara) の起動オプションです (一部を除いています)。
+今のベストの学習で使った [tatara](https://github.com/SH11235/tatara) の起動オプションのひな形です。
 
 ```
-nnue-train --data <教師データ> --dual-label-psv gated --feature-set halfka-hm-merged \
+nnue-train --data <教師データ> --feature-set halfka-hm-merged \
   --output <出力先> --net-id <net の名前> \
   --batches-per-superbatch 6104 --superbatches 600 \
   layerstack --layerstack-head dense-concat --fv-scale 14 \
   --ft-out 1536 --l1 16 --l2 64 --num-buckets 16 \
-  --bucket-mode spec --bucket-spec ownking:2/3/7+oppking:2/3/7 \
+  --bucket-mode spec --bucket-spec <お好みの分け方> \
   --threat-profile full --threat-width 512 \
   --batch-size 65536 --optimizer ranger --weight-decay 0.0 \
   --lr 8.75e-4 --lr-schedule one-cycle --lr-warmup-pct 0.0333333333 \
