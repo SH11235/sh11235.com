@@ -150,10 +150,10 @@ Threat なしの FT 1536 との比較 (値は左の構成から見た値):
 - Ranger・one-cycle で 600 sb 学習した net は、AdamW の net と互角 (**+6 ±22**、Ranger の net から見た値)。約 2400 億局面、約 18.5 時間
 - 1 局面あたりの学習は AdamW の方が速い (4.16M pos/s と 3.61M pos/s)。ただし同じ 600 sb でも 1 sb の局面数が違い、AdamW は 2.7 倍の局面を学習する
 - スクリーニングは、合計の時間が短い Ranger で回すのがよさそう。仕上げの学習では、別の optimizer を試す余地がある
-- （user: 第7回電竜戦で優勝した水匠が使っていた optimizer の話。名前と出典）
+- 第7回電竜戦で優勝した水匠は、学習器を tatara に切り替え、RAdam の短い学習でよさそうな構成を探し、構成を決めた後は SGD + momentum で長く学習したと、作者のたややんさんが[動画](https://www.youtube.com/watch?v=YmtEuiGueZY)で話している (同じ構成で前回の大会のモデルに R +50)
 <!-- 出典: rshogi/20261128-b5-sf-optimizer/README.md「条件」「経過」(1 sb = 2^30 局面、QAT の前後 4.15〜4.16M pos/s)、
      rshogi/20261130-b1-ranger-onecycle/README.md「経過」(1 sb = 4 億局面、3.61M pos/s)「対局の結果 (12-04 18:02 完了)」。
-     水匠の optimizer は notes に記録なし (WCSC36 のアピール文書にも記載なし) -->
+     水匠の optimizer = owner から共有された動画のスライド「水匠の工夫① 評価関数」(学習手法の変更 1〜3、前回と同一アーキテクチャで R +50) -->
 
 ## 5 月 → 第7回世界将棋AI電竜戦 (図の前半)
 
