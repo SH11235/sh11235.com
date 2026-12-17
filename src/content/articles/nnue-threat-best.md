@@ -214,7 +214,7 @@ AdamW の学習は Stockfish の設定に合わせて 1 sb の局面数を多く
 なお、Stockfish の学習の設定は 12 月に、学習率のスケジュールが one-cycle から WSD (warmup-stable-decay) に変わっています ([12 月 13 日時点の threats.yaml](https://github.com/vondele/nettest/blob/9720c33a7a29c93a68f7bfaf80c7a00dd6308731/threats.yaml#L177))。最初の 5% で最大まで上げたあと最大のまま保ち、最後の 45% で下げる形です。
 
 
-7 月には、当時の構成 (1536-16-32、400 sb) で、optimizer だけを Ranger から RAdam (Ranger から Lookahead を除いた optimizer。beta1 も 0.99 から 0.9 に変わります) に替えて比べました。対局は **+1.7 ±15.2** (RAdam のモデルから見た値、2,000 局) で差がなく、学習の速さもほぼ同じでした (Ranger 4.22M、RAdam 4.23M 局面/秒)。
+7 月には、当時の構成 (1536-16-32、400 sb) で、optimizer だけを Ranger から RAdam (Ranger から Lookahead を除いた optimizer) に替えて比べました。対局は **+1.7 ±15.2** (RAdam のモデルから見た値、2,000 局) で差がなく、学習の速さもほぼ同じでした (Ranger 4.22M、RAdam 4.23M 局面/秒)。
 
 <!-- 出典: rshogi-notes experiments/tatara/20260716_optimizer_single_axis.md「optimizer の実体」「SPRT」(固定 300k nodes、1000 pair)、pos/s は同 doc の sweep の表 -->
 
