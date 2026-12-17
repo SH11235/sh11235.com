@@ -240,7 +240,7 @@ args=(
   --wdl 0.0 --win-rate-model --qat dense --all-optim
   --ft-weight-clamp-i8 --ft-weight-decay 0.02            # 駒の FT の重みを i8 に収める
   --threat-weight-clamp-i8                               # Threat の重みを i8 に収める
-  --test-data /path/to/validation.psv --test-positions 851968
+  --test-data /path/to/validation.psv                    # 検証データ (例: 山岡さんが公開している floodgate の上位の棋譜の局面)
 )
 nnue-train "${args[@]}"
 ```
