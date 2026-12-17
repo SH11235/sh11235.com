@@ -195,7 +195,7 @@ nnue-pytorch の学習条件から候補を選び、200 sb で 1 つずつ試し
 
 11 月に、その時点の Stockfish の学習の設定 ([vondele/nettest の threats.yaml](https://github.com/vondele/nettest/blob/3d0c03966d196f14765a2086899f076ff74d250b/threats.yaml#L83)) と同じ組み合わせを試しました。optimizer は AdamW で、学習率のスケジュールは one-cycle です。one-cycle では、学習率を最大値の 1/25 から始め、学習の最初の数% (下の 2 つでは 3〜5%) で最大値まで上げます。その後は、学習の終わりに向けて、最大値の 1/1000 以下まで下げていきます。
 
-比較のために、optimizer は Ranger のまま、学習率のスケジュールだけを one-cycle にしたものも学習しました。どちらも 600 sb です。
+比較のために、optimizer は Ranger のまま、学習率のスケジュールだけを one-cycle にしたものも学習しました。バッチサイズと 1 sb の局面数 (65,536 × 6,104) はそれまでの学習と同じです。どちらも 600 sb です。
 
 | | AdamW (Stockfish の組み合わせ) | Ranger |
 |---|---|---|
