@@ -163,9 +163,10 @@ tatara では、bucket の分け方を起動オプション (`--bucket-mode spec
 
 ### 教師データの評価値を付け直すときは、評価値だけのファイルを持つ
 
-教師データの評価値を別のモデルで付け直すとき、局面ごと書き出すと、同じ局面の教師データを何重にも持つことになります。tatara では、付け直した評価値だけを別のファイル (1 局面 2 バイト、元の教師データと同じ順) に書き出し、学習のときに `--score-override` で元の教師データに重ねて使えます。PSV は 1 局面 40 バイトなので、付け直しを 1 回増やしても、増える容量は元の教師データの 5% で済みます。
+教師データの評価値を別のモデルで付け直すとき、局面ごと書き出すと、同じ局面の教師データを何重にも持つことになります。rshogi の評価値の付け直しの道具 `rescore_psv` では、`--out-scores` を付けると、付け直した評価値だけを別のファイル (1 局面 2 バイト、元の教師データと同じ順) に書き出せます。書き方は [rescore_psv の文書](https://github.com/SH11235/rshogi/blob/d3d51139b4b8acd1b65ffe7a9bc45222e056b5f3/crates/tools/docs/rescore_psv.md#L378) にあります。tatara では、このファイルを学習のときに `--score-override` で元の教師データに重ねて使えます。PSV は 1 局面 40 バイトなので、付け直しを 1 回増やしても、増える容量は元の教師データの 5% で済みます。
 
-<!-- 出典: tatara docs/training-quickstart.ja.md「教師 pool のリスコア (score sidecar)」(--rescore-input / --rescore-output で little-endian i16 の <入力名>.scores.i16 を入力順に 1 record 1 score)、
+<!-- 出典: rshogi crates/tools/docs/rescore_psv.md「評価値だけを書き出す」(--out-scores、d3d5113 で確認)、
+     tatara docs/training-quickstart.ja.md「教師 pool のリスコア (score sidecar)」(--rescore-input / --rescore-output で little-endian i16 の <入力名>.scores.i16 を入力順に 1 record 1 score)、
      「score sidecar(--score-override)はレコード数で対応づける」。tatara 484a5a29 で確認。PSV 40 B/局面。
      owner の教師は第二ラベルを PSV の中に持つ dual-label PSV (--dual-label-psv gated) で、まとめのひな形からは外した (owner 2026-12-18) -->
 
@@ -194,8 +195,6 @@ nnue-pytorch の学習条件から候補を選び、200 sb で 1 つずつ試し
 
 11 月に、その時点の Stockfish の学習の設定 ([vondele/nettest の threats.yaml](https://github.com/vondele/nettest/blob/3d0c03966d196f14765a2086899f076ff74d250b/threats.yaml#L83)) と同じ組み合わせを試しました。optimizer は AdamW で、学習率のスケジュールは one-cycle です。one-cycle では、学習率を最大値の 1/25 から始め、学習の最初の数% (下の 2 つでは 3〜5%) で最大値まで上げます。その後は、学習の終わりに向けて、最大値の 1/1000 以下まで下げていきます。
 
-なお、Stockfish の学習の設定は 12 月に、学習率のスケジュールが one-cycle から WSD (warmup-stable-decay) に変わっています ([12 月 13 日時点の threats.yaml](https://github.com/vondele/nettest/blob/9720c33a7a29c93a68f7bfaf80c7a00dd6308731/threats.yaml#L177))。最初の 5% で最大まで上げたあと最大のまま保ち、最後の 45% で下げる形です。
-
 比較のために、optimizer は Ranger のまま、学習率のスケジュールだけを one-cycle にしたものも学習しました。どちらも 600 sb です。
 
 | | AdamW (Stockfish の組み合わせ) | Ranger |
@@ -210,6 +209,9 @@ nnue-pytorch の学習条件から候補を選び、200 sb で 1 つずつ試し
 2 つのモデルを 30 万ノード固定で対局させると、互角でした (**+5.8 ±21.5**、Ranger のモデルから見た値、1,000 局)。
 
 AdamW は 1 局面あたりの処理が速いものの、1 sb の局面数が多く、同じ 600 sb で 2.7 倍の局面を学習します。そのため、学習時間は Ranger の 2.4 倍かかりました。候補の絞り込みは、学習時間の短い Ranger で進めるのがよさそうです。仕上げの学習では、別の optimizer を試す余地があります。
+
+なお、Stockfish の学習の設定は 12 月に、学習率のスケジュールが one-cycle から WSD (warmup-stable-decay) に変わっています ([12 月 13 日時点の threats.yaml](https://github.com/vondele/nettest/blob/9720c33a7a29c93a68f7bfaf80c7a00dd6308731/threats.yaml#L177))。最初の 5% で最大まで上げたあと最大のまま保ち、最後の 45% で下げる形です。
+
 
 第7回電竜戦で優勝した水匠は、学習器を tatara に切り替え、RAdam (Ranger から Lookahead を除いた optimizer) の短い学習でよさそうな構成を探し、構成を決めた後は SGD + momentum で長く学習したと、作者のたややんさんが[動画](https://www.youtube.com/watch?v=YmtEuiGueZY)で話しています (同じ構成で前回の大会のモデルに R +50)。
 
