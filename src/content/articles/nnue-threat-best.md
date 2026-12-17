@@ -209,7 +209,7 @@ nnue-pytorch の学習条件から候補を選び、200 sb で 1 つずつ試し
 
 2 つのモデルを 30 万ノード固定で対局させると、互角でした (**+5.8 ±21.5**、Ranger のモデルから見た値、1,000 局)。
 
-AdamW の学習は Stockfish の設定に合わせて 1 sb の局面数を多くしたので、同じ 600 sb で Ranger の 2.7 倍の局面を学習し、学習時間は 2.4 倍かかりました。局面数が 4 割の Ranger の学習でも対局は互角だったので、候補の絞り込みはこの短い学習で進めるのがよさそうです。仕上げの学習では、別の optimizer を試す余地があります。
+AdamW の学習は Stockfish の設定に合わせて 1 sb の局面数を多くしたので、同じ 600 sb で Ranger の 2.7 倍の局面を学習し、学習時間は 2.4 倍かかりました。Ranger の学習は局面数が 4 割でも対局で互角だったので、今のベストも Ranger と one-cycle で学習しています。仕上げの学習では、別の optimizer を試す余地があります。
 
 なお、Stockfish の学習の設定は 12 月に、学習率のスケジュールが one-cycle から WSD (warmup-stable-decay) に変わっています ([12 月 13 日時点の threats.yaml](https://github.com/vondele/nettest/blob/9720c33a7a29c93a68f7bfaf80c7a00dd6308731/threats.yaml#L177))。最初の 5% で最大まで上げたあと最大のまま保ち、最後の 45% で下げる形です。
 
