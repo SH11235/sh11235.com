@@ -136,9 +136,11 @@ FT をさらに広げた 6144 + Threat 3072 も試しました。ヘッドをど
 
 1536-15-64 と表記するモデルでは、FT の次の層の出力のうち 1 つを skip connection 専用にしていて、その出力は活性化を通しません。tatara では、この構造を SplitSkip と呼んでいます。
 
-これを、skip connection 専用の出力をなくし、出力をすべて活性化して使う構造 (1536-16-64) に変えました。tatara では、この構造を DenseConcat と呼んでいます。
+これを、skip connection 専用の出力をなくし、出力をすべて活性化して使う構造 (1536-16-64) に変えました。最近の Stockfish と同じ形です。tatara では、この構造を DenseConcat と呼んでいます。
 
-<!-- 出典: rshogi crates/rshogi-core/src/nnue/dense_concat.rs の propagate_from_l1 (skip = fc0[14] - fc0[15] を出力に足す)、docs/nnue-supported-architectures の DenseConcat 節 -->
+<!-- 出典: rshogi crates/rshogi-core/src/nnue/dense_concat.rs の propagate_from_l1 (skip = fc0[14] - fc0[15] を出力に足す)、docs/nnue-supported-architectures の DenseConcat 節。
+     Stockfish と同じ形 = Stockfish e33bb26e (2026-07-03、SFNNv15) 以降の nnue_architecture.h (fc_0 の全出力を活性化し、skip_0 = fc_0_out[N-2] - fc_0_out[N-1] を出力に足す)。
+     それより前は fc_0 の末尾 1 出力を skip 専用にしていた。層の大きさと量子化のシフト量は異なる (別エージェントで照合済み) -->
 
 1536 + Threat 512 を 200 sb 学習し、SplitSkip のヘッドと DenseConcat のヘッドを比べました。30 万ノード固定で **nElo +20 ±22** (501 勝 446 敗 53 分、1,000 局)、秒読み 1000ms で **+7 ±22** (464 勝 444 敗 92 分、1,000 局) です。どちらも誤差範囲は 0 をまたぎます。NPS は +2% 前後で、学習時の損失はどの sb でも 2.3〜2.6% 低くなりました。
 
