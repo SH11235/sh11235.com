@@ -5,24 +5,11 @@ description: 自作将棋エンジン rshogi の評価関数で、今いちば�
 ogImage: /images/nnue-threat-best-og.png
 draft: true
 ---
-> 下書きの骨子です。数値は出典の文書から転記しており、各出典は HTML コメントに記しています。
-> 公開前の必須条件: 本文を書き終えた後の再レビュー、TODO の解消、公開する起動引数の範囲の決定、出典の HTML コメントの削除 (ページのソースに残り、内部の名称やパスが見えるため)。
-
 ![2026 年 5 月の LayerStacks から現在のベストまでのレートの推移](./images/nnue-rating-progress-2026-f34d06fa.png)
 
 現在の暫定ベストモデル (Threat 特徴付きの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks ([bullet-shogi](https://github.com/SH11235/bullet-shogi) で学習した 1536-15-32) から **+196.0 nElo** 伸びています。そのうち第7回世界将棋AI電竜戦のモデル (2304-15-64) までが **+106.5**、電竜戦のモデルから現在のベストまでが **+89.5** です。
 
 以下、対局の結果は nElo (正規化 Elo) で示し、± は 95% 信頼区間です。
-
-<!-- 出典: 5 月 → gated50b@1200 +83.9 ±15.2 (直接対決、固定 300k) = experiments/tatara/20260830-g50b1200-vs-v100-general-n300k.md
-     gated50b@1200 → QAT 8bucket@1200 +1 ±15 (general、固定 300k) = rshogi/nnue_ledger.md の QAT 8bucket 節
-     QAT 8bucket@1200 → x1@1200 −2 ±7 (general、10,000 局、固定 300k) = rshogi/20261102-dl-teacher-x1-milestone-eval/README.md カード 5
-     x1@1200 → 2304@1200 +23.6 ±17.6 (Fischer 20+2.5 秒・8 thread、NPS 補正、750 pair で停止) = rshogi/20261105-ft2304-x1-1200-sprt/README.md
-     2304@1200 → AdamW 600 +64.0 ±21.5 (生データで集計し直した値 +64.03) (固定 300k、1000 局) = rshogi/20261128-b5-sf-optimizer/README.md
-     AdamW 600 → Ranger 600 +5.8 ±21.5 (生データで +5.75) (Ranger 600 から見た値、485-469-46) = rshogi/20261130-b1-ranger-onecycle/README.md「対局の結果 (12-04 18:02 完了)」
-     Ranger 600 → RS-633 600 +19.7 ±22 (固定 300k、1000 局) = rshogi/20261209-screening-chain/README.md の 600 sb 節
-     合計: 83.9+1−2 = 82.9 → +23.6 = 106.5 → +64.0 = 170.5 → +5.8 = 176.3 → +19.7 = 196.0 (+1 と −2 は小数が残っていないため整数のまま)
-     ± は各対局の 95% 区間の二乗和の平方根 (対局どうしは独立と仮定): 2304@1200 まで ±29 (28.54)、RS-633 600 まで ±47 (47.15) -->
 
 ## Threat 特徴と PSQT: Stockfish の仕組みをそのまま持ち込んだ結果 (2026 年 4〜7 月)
 
@@ -30,18 +17,11 @@ Threat 特徴と PSQT は、どちらも Stockfish の NNUE で採用されて�
 
 4 月から bullet-shogi と [tatara](https://github.com/SH11235/tatara) を使い、この 2 つを将棋に持ち込んで試しました。暫定の結論は「将棋にはそのまま持ち込めない」というものでした。Threat は深さを固定すると強いものの、NPS が大きく落ちて秒読みでは負けます。PSQT は精度が上がりませんでした。
 
-<!-- nElo の小数は 2026-12-18 に対局の生データ (ms-a2 ~/perf/rshogi/runs/selfplay、ws development\rshogi\runs\selfplay、sh11235 ~/development/rshogi/runs/selfplay の pair-*.jsonl) を analyze_selfplay --sprt で集計し直した値。
-     大駒から歩への利きの除外は note の −22 ±13 と異なり −23.5 ±12.8 (2,854 局、同じ run)。駒の FT の i8 は note の +4.7 と異なり +4.85。
-     全幅の秒読み 1000ms (−57・−60・−45) は生データが ws の WSL にあり未集計のため整数のまま -->
-
 ### Threat を FT の全幅に入れると、秒読みで負ける
 
 LayerStacks の FT の入力として、駒の特徴 (HalfKA_hm、73,305 次元) と Threat の特徴 (216,720 次元) を連結しました。Threat は FT の全幅に入ります。
 
 Stockfish は Threat を導入した際、FT を 3072 から 1024 に縮めています。それに倣い、FT を 1536 から 768 まで縮めて試しました。いずれも 400 sb 学習し、当時のベストモデル (Threat なしの LayerStacks、FT 1536) と対局させています。
-
-<!-- 出典: Stockfish commit 8e5392d7 (2025-11-11、SFNNv10 with Threat Inputs) で TransformedFeatureDimensionsBig 3072 → 1024。
-     rshogi-notes rshogi/20260826-stockfish-knowledge-survey/threat-inputs-deep-dive.md §3 (threat 入力は入力層に容量を移すので L1 3072→1024 に縮めて成立) -->
 
 表の値は Threat 側から見たものです。
 
@@ -55,19 +35,9 @@ Stockfish は Threat を導入した際、FT を 3072 から 1024 に縮めて�
 
 同じ FT 1024 で Threat の有無だけを変えると、深さ 15 固定で **+75.9 ±21.1** (1,045 局) でしたが、NPS は Threat なしの **0.553 倍**でした。学習速度も、GPU や FT の幅の違う計測で、Threat なしの 0.42〜0.46 倍に落ちます。
 
-<!-- 出典: experiments/tatara/2026-07-05-threat-width-longrun.md §5「d15 等深さ SPRT vs ftfact-400」「byoyomi 1000ms」表 (FV_SCALE=28、1 thread/Hash256、ply32)、
-     experiments/tatara/2026-06-23-threat-profile-reduction-nps-sweep.md「純 threat 軸」(d15、threat 視点 +75.86 ±21.08、333,205 / 602,405 = 0.553)、
-     rshogi/20260703-threat-padding-measurement/README.md (学習 pos/s 比 3080 Ti 0.451 / 5090 0.420)、2026-07-05 doc §6 (1536 で 1.74M / 3.79M ≈ 0.46)、
-     次元数 = tatara/20260619-threat-feature-set/decision.md。4 月の bullet-shogi の結果 = rshogi/20260912-oss-document-records/nnue-threat-retrospective.md。秒読みで負けた理由 = 2026-07-05 doc §5 (等深さの得が NPS の実時間ハンデに食われる)。
-     注意: 当時の対局は FV_SCALE=28 で、後に誤りと訂正されている (rshogi/nnue_ledger.md)。記事では触れない (owner 2026-12-17) -->
-
 ### Threat の特徴の種類を間引いても、NPS は戻らない
 
 NPS を取り戻すために、まず Threat の特徴の種類を間引く方法を試しました。これも Stockfish の NNUE で使われている手法です。Stockfish の Threat 特徴は、駒の種類の組み合わせの一部 (玉からの利き、玉への利きなど) を特徴に含めず、同じ種類の駒が互いに利いている場合は 1 つの特徴にまとめています。将棋でも同様に間引いて試した結果、いずれも採用できませんでした。
-
-<!-- 出典: Stockfish src/nnue/features/full_threats.h の map (値が -1 の組み合わせは特徴にしない。攻め側が玉の行、受け側が玉の列はすべて -1)、
-     full_threats.cpp init_threat_luts の semi_excluded (同じ種類の駒の組み合わせは片方の向きだけ特徴にする)。確認した commit d911805c (2026-11-25)。
-     rshogi-notes threat-inputs-deep-dive.md (対称ペアは from<to 規則で 1 特徴に畳む) -->
 
 値はいずれも、削る前のモデル (全部入り) と比べたものです。
 
@@ -81,24 +51,13 @@ NPS を左右するのは Threat の次元数 (テーブルの大きさ) では�
 
 それでも Threat は深さ固定では明らかに強いので、精度を落とさずに NPS を取り戻せれば採用できる見込みがありました。
 
-<!-- 出典: experiments/tatara/2026-06-23-threat-profile-reduction-nps-sweep.md「Phase 1 結論」表 (active edge 27.79 / 26.40 / 22.89)。NPS の全部入り比 = 0.561 / 0.553 = 1.014、0.579 / 0.553 = 1.047)、
-     experiments/tatara/2026-06-25-threat-nps-no-recovery-findings.md (NPS の ~40% が profile 非依存の列挙)、
-     rshogi/20261121-threat-design-space/README.md「過去の削減の結果 (2026-04…)」(削り方 10: NPS +9〜13%、depth 10 で −28〜−45 Elo。NPS は立っている特徴の数で決まる) -->
-
 ### PSQT は精度が上がらない
 
 400 sb 学習したモデル同士の対局を 2 回行い、1 回目は **−3.3 ±15.2** (2,000 局)、学習器を tatara に替えて同じ条件で学習し直した 2 回目は秒読み 1000ms で **−24.8 ±24.7** (759 局で中断) でした。学習の収束は速くなるものの最終的な棋力は上がらず、NPS が約 2% 落ちるため採用しませんでした。再実験はしていません。
 
-<!-- 出典: experiments/bullet-shogi/20260512-v101_...md「自己対局結果」(v101 視点、持ち時間の記載なし)、
-     experiments/tatara/20260523-layerstack-1536x16x32-psqt-material-400sb.md「SPRT」(psqt-material 視点)、
-     experiments/bullet-shogi/20260517-summary.md v101 節 (最適化後の NPS 差 −1.93%) -->
-
 ## Threat を FT の一部の幅にだけ足す (2026 年 11 月)
 
 11 月は、NPS を取り戻すために 2 つの取り組みを進めました。1 つは、削る対象を特徴の種類から FT の幅に変えることです。駒の FT は 1536 の幅のまま、Threat の特徴は FT の一部の幅 (部分幅) にだけ足します。もう 1 つは、rshogi のエンジン側で Threat の推論を高速化することです。この節の NPS 計測と対局は、いずれも高速化後のエンジンで行っています。
-
-<!-- 出典: rshogi の Threat の推論の高速化 = #1425・#1429・#1430・#1431 (2026-11-08)、#1538・#1560 (11-17)、#1612・#1613・#1616 (〜11-21)。
-     部分幅の net の読み込み = #1583 (11-19)。下の表の結果は 2026-11-23 時点 (rshogi/20261121-threat-design-space/README.md) -->
 
 部分幅 512 では、ノード数固定で全幅と差のない精度を保ったまま、NPS が全幅の 1.18 倍になりました。60 秒 + 0.6 秒では全幅に対して **+60.8 ±21.5** です。
 
@@ -129,14 +88,6 @@ Threat なしの FT 1536 との比較 (左の構成から見た値):
 
 FT をさらに広げた 6144 + Threat 3072 も試しました。どちらもヘッドを後述の DenseConcat にして比べたところ、1536 + Threat 512 に対して 30 万ノード固定で −22.4 ±30.5 (500 局)、NPS は 0.46 倍でした。
 
-<!-- 出典: 上の表 = rshogi/20261121-threat-design-space/README.md「結果 (2026-11-23 06:16 時点…)」(部分幅 vs capdrop・全幅 vs capdrop・部分幅 vs 全幅。全幅の行の値は 部分幅 vs 全幅 の符号を反転)、
-     NPS: 部分幅 0.79 (ms-a2)、全幅 0.65 (ms-a2、1.13M / 1.73M)、部分幅 / 全幅 = 2.44M / 2.06M = 1.18 → 全幅は 0.85。
-     下の表 = rshogi/20261123-ls2304-threat-screening/README.md「結果」(A-t1536w768 / B-t1536w768、t256、1024、2304 t512・t768・plain)。
-     2304 (Threat なし) = 大会の net の学習 run の 200 sb 時点の checkpoint (rshogi/20261123-ls2304-threat-screening/README.md「素の基準」。学習率は 1 sb ごとに 0.995 倍なので 200 sb だけ学習した run と同じ推移)。
-     1024 の時間制 (−95 ±23) は最適化経路に乗らない engine で測ったため原文で撤回 → 未計測扱い。2304 + 512 の時間制は owner 判断で 458 局で停止。2304 + 768 の時間制は owner 判断で省略。
-     2304 のレシピの損失から外す閾値は S3 で 32000、bignnue doc で 4144 と食い違う (未解決)。
-     6144: rshogi/20261126-bignnue-screening/README.md「結果: 6144・Threat 3072…」 -->
-
 ## Threat に関係なく活かせる知見
 
 ### FT の次の層の出力をすべて活性化する (DenseConcat)
@@ -145,13 +96,7 @@ FT をさらに広げた 6144 + Threat 3072 も試しました。どちらもヘ
 
 これを、skip connection 専用の出力をなくし、すべての出力を活性化して使う構造 (1536-16-64) に変えました。最近の Stockfish と同じ形です。tatara では、この構造を DenseConcat と呼んでいます。
 
-<!-- 出典: rshogi crates/rshogi-core/src/nnue/dense_concat.rs の propagate_from_l1 (skip = fc0[14] - fc0[15] を出力に足す)、docs/nnue-supported-architectures の DenseConcat 節。
-     Stockfish と同じ形 = Stockfish e33bb26e (2026-07-03、SFNNv15) 以降の nnue_architecture.h (fc_0 の全出力を活性化し、skip_0 = fc_0_out[N-2] - fc_0_out[N-1] を出力に足す)。
-     それより前は fc_0 の末尾 1 出力を skip 専用にしていた。層の大きさと量子化のシフト量は異なる (別エージェントで照合済み) -->
-
 1536 + Threat 512 を 200 sb 学習し、SplitSkip と DenseConcat を比べました。検証局面での accuracy (モデルの出力の符号と実際の勝敗が一致した割合。引き分けは除く) はほぼ同じ (sb 128 で 0.7263 と 0.7269) で、NPS は DenseConcat の方が 2% 前後高かったため、DenseConcat を採用しました。対局でも、30 万ノード固定で **+20.2 ±21.5**、秒読み 1000ms で **+7.2 ±21.5** (どちらも 1,000 局) と、DenseConcat が負け越す結果は出ていません。
-
-<!-- 出典: rshogi/20261126-densecat-1536t512/README.md の「結果: カード A」「カード B」「まとめ」「NPS」節。表記の数え方 (中央の数は shortcut を除いた fc_0 の活性化出力の数) は rshogi docs/build.md -->
 
 ### bucket の分け方
 
@@ -161,16 +106,9 @@ tatara では、bucket の分け方を起動オプション (`--bucket-mode spec
 
 どの分け方がよいかは、手元の教師データの分布や学習条件によって変わるので、各々で微調整されるとよいと思います。
 
-<!-- 出典: rshogi/20261118-board-count-buckets/README.md の 9-2・9-3・9-5 (進行度 8 bucket に一般 +12 ±11、4,000 局) -->
-
 ### 教師データの評価値を付け直すときは、評価値だけのファイルを持つ
 
 教師データの評価値を別のモデルで付け直すとき、局面ごと書き出すと、同じ局面の教師データを重複して持つことになります。rshogi で評価値を付け直すツール `rescore_psv` では、`--out-scores` を付けると、付け直した評価値だけを別のファイル (1 局面 2 バイト、元の教師データと同じ順) に書き出せます。使い方は [rescore_psv のドキュメント](https://github.com/SH11235/rshogi/blob/d3d51139b4b8acd1b65ffe7a9bc45222e056b5f3/crates/tools/docs/rescore_psv.md#L378) にあります。tatara では、学習時に `--score-override` でこのファイルを指定すると、元の教師データの評価値を上書きして使えます。PSV は 1 局面 40 バイトなので、付け直しを 1 回増やしても、容量の増加は元の教師データの 5% で済みます。
-
-<!-- 出典: rshogi crates/tools/docs/rescore_psv.md「評価値だけを書き出す」(--out-scores、d3d5113 で確認)、
-     tatara docs/training-quickstart.ja.md「教師 pool のリスコア (score sidecar)」(--rescore-input / --rescore-output で little-endian i16 の <入力名>.scores.i16 を入力順に 1 record 1 score)、
-     「score sidecar(--score-override)はレコード数で対応づける」。tatara 484a5a29 で確認。PSV 40 B/局面。
-     owner の教師は第二ラベルを PSV の中に持つ dual-label PSV (--dual-label-psv gated) で、まとめのひな形からは外した (owner 2026-12-18) -->
 
 ### nnue-pytorch から取り込んだ条件を 200 sb で 1 つずつ試す
 
@@ -187,15 +125,13 @@ nnue-pytorch の学習条件から候補を選び、200 sb で 1 つずつ試し
 - 評価値と勝敗が食い違う局面を間引く (−10.8 ±15.2、2,000 局)
 - FT の初期値の幅を駒と Threat で個別に設定する (−0.2 ±15.2、2,000 局)
 
-<!-- FT の i8 の NPS = rshogi PR #1780 (2026-12-09、Zen 5・1 thread・search_only_ab、駒 FT が ±127 に収まる 1536 net で NPS +4.81%)。
-     DenseConcat の accuracy = rshogi/20261126-densecat-1536t512/README.md「学習中の loss・accuracy」(floodgate 851,968 局面、sb 128 で 0.7263 → 0.7269。記録は sb 128 まで) -->
-<!-- 出典: rshogi/20261209-screening-chain/README.md の「結果の一覧」「積み上げた合計」「600 sb」節 -->
-
 ### optimizer の選び方と学習率のスケジュール
 
 それまでの学習では、optimizer に Ranger を使い、学習率を最初から最大値にして、1 sb ごとに一定の割合で少しずつ下げていました。
 
 11 月に、当時の Stockfish の学習設定 ([vondele/nettest の threats.yaml](https://github.com/vondele/nettest/blob/3d0c03966d196f14765a2086899f076ff74d250b/threats.yaml#L83)) と同じ組み合わせを試しました。optimizer は AdamW で、学習率のスケジュールは one-cycle です。one-cycle では、学習率を最大値の 1/25 から始め、学習の最初の数% (下の表の 2 つでは 3〜5%) で最大値まで上げます。その後は、学習の終わりに向けて、最大値の 1/1000 以下まで下げていきます。
+
+![one-cycle とそれまでの学習率のスケジュール (600 sb)](./images/nnue-lr-schedule-2026-cebdada2.png)
 
 比較のために、optimizer は Ranger のまま、学習率のスケジュールだけを one-cycle に変えたモデルも学習しました。バッチサイズと 1 sb あたりのバッチ数は、普段設定している値 (65,536 × 6,104) のままにしました。どちらも学習量は 600 sb です。
 
@@ -215,18 +151,9 @@ AdamW の学習は Stockfish の設定に合わせて 1 sb あたりの局面数
 
 なお、Stockfish の学習設定では、12 月に学習率のスケジュールが one-cycle から WSD (warmup-stable-decay) に変わっています ([12 月 13 日時点の threats.yaml](https://github.com/vondele/nettest/blob/9720c33a7a29c93a68f7bfaf80c7a00dd6308731/threats.yaml#L177))。最初の 5% で最大値まで上げたあとそのまま維持し、最後の 45% で下げる形です。
 
-
 tatara では optimizer に RAdam (Ranger から Lookahead を除いた optimizer) も選べますが、学習速度を含めて Ranger と大差ありません。7 月に当時の構成 (1536-16-32、400 sb) で比べたところ、対局結果は **+1.7 ±15.2** (RAdam のモデルから見た値、2,000 局) で、学習速度もほぼ同じでした。
 
-<!-- 出典: rshogi-notes experiments/tatara/20260716_optimizer_single_axis.md「optimizer の実体」「SPRT」(固定 300k nodes、1000 pair)、pos/s は同 doc の sweep の表 -->
-
 第7回電竜戦で優勝した水匠は、学習器を tatara に切り替え、RAdam による短い学習で有望な構成を探し、構成を決めたあとは SGD + momentum で長く学習したと、作者のたややんさんが[動画](https://www.youtube.com/watch?v=YmtEuiGueZY)で話しています (同じ構成で前回大会のモデルに対して R +50)。
-
-<!-- one-cycle の形: AdamW = warmup 5%、開始は最大の 1/25、最後は開始の 1/1000 (20261128-b5-sf-optimizer「条件」)。Ranger = 開始は最大の 1/25、最初の 20 sb (3.3%) で最大、600 sb で最大の 1/1000 まで cosine (20261130-b1-ranger-onecycle「条件」)。
-     <!-- それまでの学習 = Ranger、学習率 8.75e-4 から sb ごとに 0.995 倍 (20261128-b5-sf-optimizer の「学習率の予定の比較」、20261130-b1-ranger-onecycle「ranger のまま学習率を one-cycle にした」)。
-     出典: rshogi/20261128-b5-sf-optimizer/README.md「条件」「経過」(1 sb = 2^30 局面、QAT の前後 4.15〜4.16M pos/s)、
-     rshogi/20261130-b1-ranger-onecycle/README.md「経過」(1 sb = 4 億局面、3.61M pos/s)「対局の結果 (12-04 18:02 完了)」。
-     水匠の optimizer = owner から共有された動画のスライド「水匠の工夫① 評価関数」(学習手法の変更 1〜3、前回と同一アーキテクチャで R +50) -->
 
 ## まとめ
 
@@ -263,12 +190,6 @@ args=(
 )
 nnue-train "${args[@]}"
 ```
-
-
-<!-- 出典: rshogi/20261209-screening-chain/launch_p600-rs633.json の command (tatara 8258380)。
-     除いたもの: --skip-in-check、--ft-qa 255 --ft-weight-qat --ft-weight-qat-start-sb 10 (owner が意図的に伏せる)、--score-drop-abs 4144 (owner が伏せる)、
-     マシン固有の --threads 16 --save-rate 20 --keep-checkpoints 3、パス。
-     owner の指示で外したもの (2026-12-18): --ft-piece-lr-mult 0.25 --threat-lr-mult 0.5 (記事で扱わない)、--wrm-* の 5 つ、--init-* の 5 つ、--norm-loss --norm-loss-factor 1e-4 -->
 
 ## おわりに
 
