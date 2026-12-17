@@ -8,7 +8,7 @@ draft: true
 > 下書きの骨子です。数字は出典の doc から転記したもので、出典は HTML コメントに書いています。
 > 公開前の必須条件: 本文を書いた後の第二レビュー、`（user: …）` と TODO の片付け、公開する起動引数の範囲の決定。
 
-![2026 年 5 月の LayerStacks から今のベストまでのレートの推移](./images/nnue-rating-progress-2026.png)
+![2026 年 5 月の LayerStacks から今のベストまでのレートの推移](./images/nnue-rating-progress-2026-8c1d587d.png)
 
 ## リード
 
@@ -93,8 +93,8 @@ draft: true
 ## 5 月 → 第7回世界将棋AI電竜戦の主な変更 (図の前半)
 
 - 学習器を bullet-shogi から tatara へ移行 (6 月)。その後の半年弱、tatara の高速化と学習オプションの追加を重ねた
-- tatara の学習の速さは bullet-shogi の **2 倍以上** (2026-07 時点)
-<!-- 出典: rshogi-notes notes/20260712-new-nnue-train-tool-tatara.md の冒頭。TODO: 今の速さに更新するか、公開済みの tatara の記事へのリンクにするか (user) -->
+- tatara の高速化は [tatara の記事](https://note.com/ramu_shogi_dev/n/n44fa570ac214) に書いた (bullet-shogi の **2 倍以上**、2026-07 時点)
+<!-- 出典: rshogi-notes notes/20260712-new-nnue-train-tool-tatara.md の冒頭。公開 URL は shogi-dev-first-year.md の「過去記事」のリンク -->
 - 教師の入れ替え: 入玉の行に探索値 → 約 488 億局面に拡大 (gated50b) → DL水匠で作り直し (x1)
 - 構造: 1536-15-32 → 1536-15-64 → 2304-15-64 (L2 32 → 64、FT 1536 → 2304)、QAT
 - 詳しい内訳は過去の記事に任せる (user: 前半をどこまで書くか)
