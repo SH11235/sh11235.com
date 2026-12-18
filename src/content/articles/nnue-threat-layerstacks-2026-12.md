@@ -207,6 +207,6 @@ WCSC37 (第37回世界コンピュータ将棋選手権) までに、多くの�
 
 個人的には、電竜戦の前に PC の故障で教師データを失っていなければ、Threat 特徴のモデルが大会に間に合っていたはずで、それが悔やまれます。
 
-今のベストモデルは、評価関数とエンジンの一式「RAMU DR7+Threat」として、BOOTH の [第7回電竜戦「RAMU DR7」評価関数・エンジン一式](https://sh11235.booth.pm/items/9202483?utm_source=sh11235.com&utm_medium=blog&utm_campaign=nnue-threat-layerstacks) と [「RAMU DR7」評価関数 3 種セット](https://sh11235.booth.pm/items/9207955?utm_source=sh11235.com&utm_medium=blog&utm_campaign=nnue-threat-layerstacks) に同梱しています。購入済みの方も、購入履歴からダウンロードできます。
+今のベストモデルは、評価関数とエンジンの一式「RAMU DR7+Threat」として、BOOTH の [「RAMU DR7」評価関数・エンジン一式（第7回電竜戦モデル + 新モデル DR7+Threat）](https://sh11235.booth.pm/items/9202483?utm_source=sh11235.com&utm_medium=blog&utm_campaign=nnue-threat-layerstacks) と [「RAMU DR7」評価関数 5 種セット（電竜戦モデル 3 種 + 新モデル DR7+Threat 2 種）](https://sh11235.booth.pm/items/9207955?utm_source=sh11235.com&utm_medium=blog&utm_campaign=nnue-threat-layerstacks) に同梱しています。購入済みの方も、購入履歴からダウンロードできます。
 
 学習や実験の詳細の全量は、[GitHub Sponsors](https://github.com/sponsors/SH11235) で支援していただいた方向けに公開しています。応援いただけたら、その分は学習と対局の計算費用に使います。

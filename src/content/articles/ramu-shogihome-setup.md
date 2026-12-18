@@ -8,8 +8,8 @@ description: BOOTH の将棋AI「RAMU DR7」「COCO」を ShogiHome に登録し
 BOOTH で配布している将棋AI「RAMU DR7」（有料）と「COCO」（無料）を、将棋ソフトの ShogiHome に登録して、検討と対局に使うまでの手順です。
 画面は Windows 11・ShogiHome 1.23.4 のものです。
 
-- [第7回電竜戦「RAMU DR7」評価関数・エンジン一式](https://sh11235.booth.pm/items/9202483)
-- [「RAMU DR7」評価関数 3 種セット](https://sh11235.booth.pm/items/9207955)
+- [「RAMU DR7」評価関数・エンジン一式（第7回電竜戦モデル + 新モデル DR7+Threat）](https://sh11235.booth.pm/items/9202483)
+- [「RAMU DR7」評価関数 5 種セット（電竜戦モデル 3 種 + 新モデル DR7+Threat 2 種）](https://sh11235.booth.pm/items/9207955)
 - [将棋AI「COCO」評価関数・エンジン（無料）](https://sh11235.booth.pm/items/9207970)
 
 最後に、ブラウザの将棋アプリ「ラム将棋」で使う手順もあります。
