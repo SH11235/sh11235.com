@@ -9,7 +9,7 @@ ogImage: /images/nnue-threat-best-og.png
 
 現在の暫定ベストモデル (Threat 特徴付きの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks ([bullet-shogi](https://github.com/SH11235/bullet-shogi) で学習した 1536-15-32) から **+206.3 nElo** 伸びています。そのうち第7回世界将棋AI電竜戦のモデル (2304-15-64) までが **+106.5**、電竜戦のモデルから現在のベストまでが **+99.8** です。
 
-電竜戦のモデルから現在のベストまでの値は、2 つのモデルを直接対局させた結果です (**+99.8 ±21.5**、60 秒 + 0.6 秒のフィッシャールール、4 スレッド、1,000 局)。エンジンはそれぞれのモデルの配布版 (rshogi v1.14.0 と v1.15.0、どちらも PGO あり) を使いました。5 月のモデルから電竜戦のモデルまでは、世代ごとの対局の差をつないだ値です。
+電竜戦のモデルから現在のベストまでの値は、2 つのモデルを直接対局させた結果です (**+99.8 ±21.5**、60 秒 + 0.6 秒のフィッシャールール、4 スレッド、1,000 局)。エンジンはそれぞれのモデルの[配布版](https://sh11235.booth.pm/items/9202483?utm_source=sh11235.com&utm_medium=blog&utm_campaign=nnue-threat-layerstacks) (rshogi v1.14.0 と v1.15.0、どちらも PGO あり) を使いました。5 月のモデルから電竜戦のモデルまでは、世代ごとの対局の差をつないだ値です。
 
 以下、対局の結果は nElo (正規化 Elo) で示し、± は 95% 信頼区間です。
 
@@ -207,4 +207,6 @@ WCSC37 (第37回世界コンピュータ将棋選手権) までに、多くの�
 
 個人的には、電竜戦の前に PC の故障で教師データを失っていなければ、Threat 特徴のモデルが大会に間に合っていたはずで、それが悔やまれます。
 
-記事では伏せた学習の条件は、[GitHub Sponsors](https://github.com/sponsors/SH11235) で支援していただいた方向けに全部公開しています。応援いただけたら、その分は学習と対局の計算費用に使います。
+今のベストモデルは、評価関数とエンジンの一式「RAMU DR7+Threat」として、BOOTH の [第7回電竜戦「RAMU DR7」評価関数・エンジン一式](https://sh11235.booth.pm/items/9202483?utm_source=sh11235.com&utm_medium=blog&utm_campaign=nnue-threat-layerstacks) と [「RAMU DR7」評価関数 3 種セット](https://sh11235.booth.pm/items/9207955?utm_source=sh11235.com&utm_medium=blog&utm_campaign=nnue-threat-layerstacks) に同梱しています。購入済みの方も、購入履歴からダウンロードできます。
+
+学習や実験の詳細の全量は、[GitHub Sponsors](https://github.com/sponsors/SH11235) で支援していただいた方向けに公開しています。応援いただけたら、その分は学習と対局の計算費用に使います。
