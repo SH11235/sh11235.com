@@ -1,7 +1,7 @@
 ---
 title: 第7回電竜戦の感想（ラム将棋）
 date: 2026-11-24
-updated: 2026-11-30
+updated: 2026-12-18
 description: 第7回電竜戦の決勝リーグ 3 位の振り返りと、大会全体の棋譜から集計した数字
 ogImage: /images/denryusen7-og.jpg
 ---
@@ -376,6 +376,8 @@ https://x.com/naginagisasub/status/2122179231522422854
 - 評価関数を動かすエンジン（rshogi。Windows 64bit 版と Linux x86_64 版の、それぞれ AVX2 版・AVX-512 版・AVX-512 VNNI 版）を同梱しています。
 - ShogiHome・将棋所・ShogiGUI など、USI エンジンを登録できる GUI にエンジンを登録するだけで使えます（Linux 版は glibc 2.34 以降。Ubuntu 22.04 以降などで動きます）。評価関数の読み込みに要る設定は同梱のファイルから自動で読みます。
 - エンジン本体の rshogi は GPL-3.0 で[公開しています](https://github.com/SH11235/rshogi)。
+
+**追記（2026年12月18日）**: 単品と 3 種セットに、電竜戦の後に学習した評価関数とエンジンの一式「RAMU DR7+Threat」を追加で同梱しました。購入済みの方も、購入履歴からダウンロードできます。大会で使った RAMU DR7（FT 2304）と対局させた結果は **+99.8 nElo**（60 秒 + 0.6 秒のフィッシャールール、4 スレッド、1,000 局）です。評価関数の構成と学習の条件は[別の記事](/articles/nnue-threat-layerstacks-2026-12/)に書いています。
 
 ## おわりに
 
