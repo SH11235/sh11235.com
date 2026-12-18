@@ -63,6 +63,12 @@
         font-size: 22px;
         margin-left: 6px;
       }
+      .card h2 .ci {
+        color: var(--text2);
+        font-size: 16px;
+        font-weight: 400;
+        margin-left: 6px;
+      }
       .card ul {
         margin: 0;
         padding-left: 20px;
@@ -94,12 +100,12 @@
   <body>
     <h1>RAMU の評価関数のレート推移 (2026 年 5 月 → 12 月)</h1>
     <p class="sub">
-      nElo。2026 年 5 月の LayerStacks 1536-15-32 を 0 とし、世代ごとの対局の差をつないだ値
+      nElo。2026 年 5 月の LayerStacks 1536-15-32 を 0 とし、世代ごとの対局の差をつないだ値 (電竜戦のモデル → 今のベストは直接対局)。<br />点の ± は 5 月からの合計の 95% 信頼区間
     </p>
     <svg id="chart" width="1104" height="380"></svg>
     <div class="cards">
       <div class="card">
-        <h2>5 月 → 第7回世界将棋AI電竜戦のモデル<b>+106.5</b></h2>
+        <h2>5 月 → 第7回世界将棋AI電竜戦のモデル<b>+106.5</b><span class="ci">±29</span></h2>
         <ul>
           <li>学習器を bullet-shogi から tatara へ移行 (6 月)</li>
           <li>tatara の高速化と学習オプションの追加</li>
@@ -108,7 +114,7 @@
         </ul>
       </div>
       <div class="card">
-        <h2>第7回世界将棋AI電竜戦 → 今のベスト<b>+89.5</b></h2>
+        <h2>第7回世界将棋AI電竜戦 → 今のベスト<b>+99.8</b><span class="ci">±21.5</span></h2>
         <ul>
           <li>
             構造: 2304-15-64 → 1536-16-64 + Threat 512 (Threat 特徴を FT の部分幅 512 に足し、FT は
@@ -125,7 +131,7 @@
       const pts = [
         ["1536-15-32", "2026-05-04", 0, true, null, "2026 年 5 月の LayerStacks"],
         ["2304-15-64", "2026-11-05", 106.5, true, 29, "第7回電竜戦のモデル"],
-        ["1536-16-64 + Threat 512", "2026-12-12", 196.0, true, 47, "今のベスト (Threat 系)"],
+        ["1536-16-64 + Threat 512", "2026-12-12", 206.3, true, 36, "今のベスト (Threat 系)"],
       ];
       const svg = document.getElementById("chart");
       const W = 1104,

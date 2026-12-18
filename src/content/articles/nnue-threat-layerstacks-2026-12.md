@@ -5,9 +5,11 @@ description: 自作将棋エンジン rshogi の評価関数で、今いちば�
 ogImage: /images/nnue-threat-best-og.png
 ---
 
-![2026 年 5 月の LayerStacks から現在のベストまでのレートの推移](./images/nnue-rating-progress-2026-f34d06fa.png)
+![2026 年 5 月の LayerStacks から現在のベストまでのレートの推移](./images/nnue-rating-progress-2026-d181073c.png)
 
-現在の暫定ベストモデル (Threat 特徴付きの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks ([bullet-shogi](https://github.com/SH11235/bullet-shogi) で学習した 1536-15-32) から **+196.0 nElo** 伸びています。そのうち第7回世界将棋AI電竜戦のモデル (2304-15-64) までが **+106.5**、電竜戦のモデルから現在のベストまでが **+89.5** です。
+現在の暫定ベストモデル (Threat 特徴付きの LayerStacks、1536 + Threat 512) は、2026 年 5 月の LayerStacks ([bullet-shogi](https://github.com/SH11235/bullet-shogi) で学習した 1536-15-32) から **+206.3 nElo** 伸びています。そのうち第7回世界将棋AI電竜戦のモデル (2304-15-64) までが **+106.5**、電竜戦のモデルから現在のベストまでが **+99.8** です。
+
+電竜戦のモデルから現在のベストまでの値は、2 つのモデルを直接対局させた結果です (**+99.8 ±21.5**、60 秒 + 0.6 秒のフィッシャールール、4 スレッド、1,000 局)。エンジンはそれぞれのモデルの配布版 (rshogi v1.14.0 と v1.15.0、どちらも PGO あり) を使いました。5 月のモデルから電竜戦のモデルまでは、世代ごとの対局の差をつないだ値です。
 
 以下、対局の結果は nElo (正規化 Elo) で示し、± は 95% 信頼区間です。
 
