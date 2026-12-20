@@ -4,6 +4,16 @@ import { labels, languageNames, type Locale } from '../i18n/ui';
 import { locales, route } from '../i18n/locales.mjs';
 const locale: Locale = Astro.props.locale ?? 'ja';
 const t = labels[locale];
+const googleFonts = 'https://fonts.googleapis.com/css2?display=swap&family=';
+const chinese = { 'zh-CN': 'SC', 'zh-TW': 'TC' }[locale as string];
+// Shippori Mincho B1 は中国語の漢字を一部しか持たず字形が混ざるため、中国語ページでは英数字だけを使う
+const ascii = encodeURIComponent(String.fromCharCode(...Array.from({ length: 95 }, (_, i) => i + 32)));
+const fontStylesheets = chinese
+  ? [
+      `${googleFonts}IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono&family=Noto+Sans+${chinese}:wght@400;500&family=Noto+Serif+${chinese}:wght@400;600`,
+      `${googleFonts}Shippori+Mincho+B1:wght@400;600&text=${ascii}`,
+    ]
+  : [`${googleFonts}Shippori+Mincho+B1:wght@400;600&family=IBM+Plex+Sans+JP:wght@400;500&family=IBM+Plex+Mono`];
 const originalPath = locale === 'ja' ? Astro.url.pathname : Astro.url.pathname.slice(locale.length + 1) || '/';
 const defaultAlternates = ['/', '/shogi/', '/articles/'].includes(originalPath)
   ? Object.fromEntries(locales.map((lang) => [lang, route(lang, originalPath)])) : {};
@@ -68,7 +78,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600&family=IBM+Plex+Sans+JP:wght@400;500&family=IBM+Plex+Mono&display=swap" rel="stylesheet" />
+{fontStylesheets.map((href) => <link href={href} rel="stylesheet" />)}
 </head>
 <body>
 

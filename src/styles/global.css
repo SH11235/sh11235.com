@@ -12,6 +12,26 @@
     "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
     "IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Yu Gothic", monospace;
 }
+html[lang="zh-CN"] {
+  --mincho: "Shippori Mincho B1", "Noto Serif SC", "Songti SC", SimSun, serif;
+  --sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono:
+    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
+    "Noto Sans SC", "PingFang SC", "Microsoft YaHei", monospace;
+}
+.locale-links a[lang="zh-CN"] {
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+html[lang="zh-TW"] {
+  --mincho: "Shippori Mincho B1", "Noto Serif TC", "Songti TC", PMingLiU, serif;
+  --sans: "IBM Plex Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --mono:
+    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
+    "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
+}
+.locale-links a[lang="zh-TW"] {
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
 * {
   margin: 0;
   padding: 0;
