@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import { labels } from '../i18n/ui';
+import { route, articleRoute } from '../i18n/locales.mjs';
+import DraftEditor from './DraftEditor.astro';
+import { render } from 'astro:content';
+
+const { article, newer, older, locale, alternates } = Astro.props;
+const t = labels[locale as keyof typeof labels];
+const { Content, headings } = await render(article);
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+const d = article.data.date;
+const modified = article.data.updated ?? d;
+const articleUrl = new URL(route(locale,`/articles/${articleRoute(article.id).slug}/`), Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: article.data.title,
+  description: article.data.description ?? article.data.title,
+  datePublished: d.toISOString(),
+  dateModified: modified.toISOString(),
+  inLanguage: locale,
+  mainEntityOfPage: articleUrl,
+  url: articleUrl,
+  ...(article.data.ogImage && { image: new URL(article.data.ogImage, Astro.site).href }),
+  author: { '@type': 'Person', name: 'SH11235', url: 'https://sh11235.com/' },
+};
+const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+---
+<Base
+  locale={locale}
+  alternates={alternates}
+  title={`${article.data.title} — SH11235`}
+  description={article.data.description ?? article.data.title}
+  image={article.data.ogImage}
+  ogType="article"
+  publishedTime={d}
+  modifiedTime={article.data.updated}
+  jsonLd={jsonLd}
+>
+  <div class="article-wrap">
+    <article class="prose" data-draft={article.data.draft ? 'true' : undefined}>
+      <a class="backlink" href={route(locale,"/articles/")}>← {t[2]}</a>
+      {import.meta.env.DEV && article.data.draft && <DraftEditor slug={article.id} />}
+      <h1>{article.data.title}</h1>
+      <div class="meta">{fmt}</div>
+      <Content />
+      <nav class="article-nav">
+        {older ? <a href={route(locale,`/articles/${articleRoute(older.id).slug}/`)}>← {older.data.title}</a> : <span />}
+        <a href={route(locale,"/articles/")}>{t[12]}</a>
+        {newer ? <a href={route(locale,`/articles/${articleRoute(newer.id).slug}/`)}>{newer.data.title} →</a> : <span />}
+      </nav>
+    </article>
+    {toc.length > 0 && (
+      <nav class="toc" aria-label={t[17]}>
+        <div class="toc-inner">
+          <div class="toc-title">{t[17]}</div>
+          <ul>
+            {toc.map((h) => (
+              <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+    )}
+  </div>
+  <dialog id="lightbox" aria-label={t[18]}>
+    <button type="button" class="lightbox-close">{t[19]}</button>
+    <img alt="" />
+  </dialog>
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = lightbox?.querySelector('img');
+    if (lightbox instanceof HTMLDialogElement && lightboxImg) {
+      for (const img of document.querySelectorAll('.prose p > img:only-child')) {
+        if (!(img instanceof HTMLImageElement)) continue;
+        const zoom = document.createElement('button');
+        zoom.type = 'button';
+        zoom.className = 'image-zoom';
+        zoom.setAttribute('aria-label', img.alt ? `${lightbox.getAttribute("aria-label")}: ${img.alt}` : lightbox.getAttribute("aria-label") ?? "");
+        zoom.setAttribute('aria-haspopup', 'dialog');
+        img.replaceWith(zoom);
+        zoom.append(img);
+        zoom.addEventListener('click', () => {
+          lightboxImg.src = img.currentSrc || img.src;
+          lightboxImg.alt = img.alt;
+          lightbox.showModal();
+        });
+      }
+      lightbox.addEventListener('click', () => lightbox.close());
+    }
+
+    // コードブロックのコピーボタン。pre 自体は横スクロールするため、ボタンは
+    // pre を包む wrapper に絶対配置してスクロールに追従させない。
+    for (const pre of document.querySelectorAll('.prose pre')) {
+      const code = pre.querySelector('code');
+      if (!code) continue;
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block';
+      pre.replaceWith(wrap);
+      wrap.appendChild(pre);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.textContent = 'コピー';
+      btn.setAttribute('aria-label', 'コードをコピー');
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code.innerText.replace(/\n$/, ''));
+          btn.textContent = 'コピーしました';
+        } catch {
+          btn.textContent = 'コピー失敗';
+        }
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'コピー';
+          btn.classList.remove('copied');
+        }, 1500);
+      });
+      wrap.appendChild(btn);
+    }
+  </script>
+</Base>

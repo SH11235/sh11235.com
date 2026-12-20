@@ -1,0 +1,53 @@
+---
+import { labels } from '../i18n/ui';
+import { articleRoute, route } from '../i18n/locales.mjs';
+const locale = Astro.props.locale as keyof typeof labels;
+const t = labels[locale];
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const articles = (await getCollection('articles', ({ data, id }) => articleRoute(id).locale === locale && (import.meta.env.DEV || !data.draft)))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+---
+<Base locale={locale} title="SH11235" description={t[4]}>
+  <main class="home">
+    <h1>SH11235</h1>
+    <p class="lead">{t[4]}</p>
+    <nav class="projects" aria-label={t[5]}>
+      <a href="https://ramu-shogi.sh11235.com/play">
+        <strong>{t[6]}</strong><span>{t[7]}</span>
+      </a>
+      <a href="https://nnue-lab.sh11235.com/t/sh11235">
+        <strong>{t[8]}</strong><span>nnue-lab</span>
+      </a>
+      <a href={route(locale,"/shogi/")}>
+        <strong>{t[9]}</strong><span>{t[10]}</span>
+      </a>
+    </nav>
+    <section aria-labelledby="latest">
+      <h2 id="latest">{t[11]}</h2>
+      <ul>
+        {articles.map(article => <li><a href={route(locale,`/articles/${articleRoute(article.id).slug}/`)}>{article.data.title}</a>{article.data.draft && <span class="draft-badge">{t[13]}</span>}</li>)}
+      </ul>
+      <a href={route(locale,"/articles/")}>{t[12]}</a>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .home { max-width: 760px; margin: 0 auto; padding: clamp(32px, 5vw, 64px) clamp(20px, 5vw, 44px); }
+  h1, h2, strong { font-family: var(--mincho); font-weight: 600; }
+  h1 { font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: .12em; }
+  .lead { margin: 10px 0 30px; }
+  .projects { display: grid; border-top: 1px solid var(--ink); }
+  .projects a { display: grid; gap: 4px; position: relative; padding: 14px 36px 14px 0; border-bottom: 1px solid var(--faint); text-decoration: none; }
+  .projects a::after { content: '→'; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); color: var(--shu); }
+  .projects a:hover strong { color: var(--shu); }
+  strong { font-size: 1.12rem; }
+  .projects span { color: var(--mute); font-size: .84rem; }
+  section { margin-top: 36px; }
+  h2 { font-size: 1.3rem; }
+  ul { list-style: none; padding: 0; margin: 10px 0; }
+  li a, section > a { display: inline-block; padding: 5px 0; text-underline-offset: .2em; }
+</style>
