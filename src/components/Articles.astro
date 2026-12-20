@@ -1,0 +1,29 @@
+---
+import { labels } from '../i18n/ui';
+import { articleRoute, route } from '../i18n/locales.mjs';
+const locale = Astro.props.locale as keyof typeof labels;
+const t = labels[locale];
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const articles = (await getCollection('articles', ({ data, id }) => articleRoute(id).locale === locale && (import.meta.env.DEV || !data.draft))).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const fmt = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+---
+<Base locale={locale} title={t[2] + " — SH11235"} description={t[23]}>
+  <div class="alist">
+    <h1>{t[2]}</h1>
+    {articles.length === 0 && <p class="empty">{t[14]}</p>}
+    <ul>
+      {articles.map((a) => (
+        <li>
+          <span class="d">{fmt(a.data.date)}</span>
+          <a href={route(locale,`/articles/${articleRoute(a.id).slug}/`)}>{a.data.title}</a>
+          {a.data.draft && <span class="draft-badge">{t[13]}</span>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

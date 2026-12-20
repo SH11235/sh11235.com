@@ -1,0 +1,110 @@
+{
+  "全体": ["Overview", "概览", "總覽"],
+  "学習系統": ["Training", "训练", "訓練"],
+  "対局系統": ["Play", "对弈", "對弈"],
+  "教師生成": ["Generate data", "生成训练数据", "產生訓練資料"],
+  "PSV 加工": ["Process PSV", "处理 PSV", "處理 PSV"],
+  "実戦で評価": ["Match tests", "实战测试", "實戰測試"],
+  "NNUE 学習 / CUDA": ["Train NNUE / CUDA", "NNUE 训练 / CUDA", "NNUE 訓練 / CUDA"],
+  "実験の記録・可視化 / web": ["Experiment tracking", "实验记录与可视化", "實驗記錄與視覺化"],
+  "ラム将棋": ["Ramu Shogi", "拉姆将棋", "拉姆將棋"],
+  "外部対局場": ["External server", "外部对弈平台", "外部對弈平台"],
+  "生棋譜": ["Raw games", "原始棋谱", "原始棋譜"],
+  "教師データ": ["Training data", "训练数据", "訓練資料"],
+  "学習結果": ["Training results", "训练结果", "訓練結果"],
+  "盤面・探索・NNUE 推論": [
+    "Board / search / NNUE",
+    "棋盘、搜索与 NNUE 推理",
+    "棋盤、搜尋與 NNUE 推論"
+  ],
+  "USI プロトコル": ["USI protocol", "USI 协议", "USI 協定"],
+  "定跡": ["Opening book", "开局库", "開局庫"],
+  "対局クライアント": ["Match client", "对弈客户端", "對弈用戶端"],
+  "サーバー共通部": ["Shared server logic", "服务器共用逻辑", "伺服器共用邏輯"],
+  "TCP フロント": ["TCP frontend", "TCP 前端", "TCP 前端"],
+  "CF Workers フロント": ["Workers frontend", "Workers 前端", "Workers 前端"],
+  "CSA プロトコル": ["CSA protocol", "CSA 协议", "CSA 協定"],
+  "ビルドタスク": ["Build tasks", "构建任务", "建置任務"],
+  "教師データパイプライン": ["Training data pipeline", "训练数据流程", "訓練資料流程"],
+  "定跡 (book_*)": ["Opening book (book_*)", "开局库 (book_*)", "開局庫 (book_*)"],
+  "生成": ["Generate", "生成", "產生"],
+  "リスコア": ["Rescore", "重新评分", "重新評分"],
+  "加工": ["Process", "处理", "處理"],
+  "変換": ["Convert", "转换", "轉換"],
+  "ラベル付与": ["Label", "添加标签", "加上標籤"],
+  "候補展開": ["Find candidates", "扩展候选", "展開候選"],
+  "negamax 逆伝播": ["Negamax propagation", "Negamax 反向传播", "Negamax 反向傳播"],
+  "対局・評価": ["Matches / evaluation", "对弈与评测", "對弈與評測"],
+  "jsonl_to_psv で教師へ還流": [
+    "jsonl_to_psv → training data",
+    "jsonl_to_psv 转为训练数据",
+    "jsonl_to_psv 轉為訓練資料"
+  ],
+  "検証・ベンチ ×13": ["Checks / benchmarks ×13", "验证与基准 ×13", "驗證與基準測試 ×13"],
+  "学習ツールへ": ["Go to trainer", "打开训练工具", "開啟訓練工具"],
+  "NNUE 評価関数の学習ツール。手で fusion した CUDA カーネルで爆速。bullet-shogi から発展。": [
+    "Trains NNUE networks with hand-fused CUDA kernels. It grew out of bullet-shogi.",
+    "使用手动融合的 CUDA 内核训练 NNUE，源于 bullet-shogi。",
+    "使用手動融合的 CUDA 核心訓練 NNUE，源自 bullet-shogi。"
+  ],
+  "学習実験の記録・可視化 Web アプリ。loss カーブの重ね描き比較、lineage 連結、NNUE・エンジンバイナリの管理。": [
+    "Tracks and visualizes training experiments: compare loss curves, follow model lineage, and organize NNUE and engine binaries.",
+    "记录并可视化训练实验：比较损失曲线、追踪模型谱系、管理 NNUE 和引擎二进制文件。",
+    "記錄並視覺化訓練實驗：比較損失曲線、追蹤模型譜系、管理 NNUE 與引擎執行檔。"
+  ],
+  "Web・デスクトップ将棋アプリ。rshogi を WASM で内蔵。CSA 対局の live 観戦ビューアー付き。": [
+    "Web and desktop shogi app with rshogi in WebAssembly and live CSA game viewing.",
+    "网页和桌面将棋应用，内置 WebAssembly 版 rshogi，也可实时观看 CSA 对局。",
+    "網頁與桌面將棋應用程式，內建 WebAssembly 版 rshogi，也可即時觀戰 CSA 對局。"
+  ],
+  "CSA プロトコルの対局サーバー。本番は Cloudflare Workers + R2 で稼働中。TCP 版フロントもある。": [
+    "CSA game server. Production runs on Cloudflare Workers and R2; a TCP frontend is also available.",
+    "CSA 对弈服务器。正式环境运行在 Cloudflare Workers 与 R2，也提供 TCP 前端。",
+    "CSA 對弈伺服器。正式環境執行於 Cloudflare Workers 與 R2，也提供 TCP 前端。"
+  ],
+  "CSA 対局クライアント。USI エンジンを CSA プロトコルへ橋渡しし、自前サーバーにも floodgate にも接続できる。": [
+    "Bridges USI engines to CSA servers, including self-hosted servers and floodgate.",
+    "将 USI 引擎连接到自建 CSA 服务器或 floodgate。",
+    "將 USI 引擎連接到自建 CSA 伺服器或 floodgate。"
+  ],
+  "ビルドタスク集。cargo xtask build --edition で、HalfKP / LayerStack など NNUE アーキテクチャ別の推論 edition バイナリをビルドする。preset は rshogi-core の Cargo.toml に edition-* feature として定義。": [
+    "Build tools. Use cargo xtask build --edition to build inference binaries for architectures such as HalfKP and LayerStack. Presets are edition-* features in rshogi-core’s Cargo.toml.",
+    "构建工具。cargo xtask build --edition 可构建 HalfKP、LayerStack 等推理版本，预设为 rshogi-core Cargo.toml 中的 edition-* 特性。",
+    "建置工具。cargo xtask build --edition 可建置 HalfKP、LayerStack 等推論版本，預設為 rshogi-core Cargo.toml 中的 edition-* 功能。"
+  ],
+  "USI (Universal Shogi Interface) プロトコルの実装。GUI や対局ツールとエンジンをつなぐ入出力層。": [
+    "The Universal Shogi Interface (USI) connects the engine to GUIs and match tools.",
+    "USI（通用将棋接口）连接引擎、图形界面与对弈工具。",
+    "USI（通用將棋介面）連接引擎、圖形介面與對弈工具。"
+  ],
+  "定跡データベースの読み書きと参照。book_* ツール群が作った定跡を engine が対局で引く。": [
+    "Reads and writes opening-book databases built by the book_* tools; the engine consults them during play.",
+    "读写 book_* 工具生成的开局库，供引擎对局时查询。",
+    "讀寫 book_* 工具產生的開局庫，供引擎對局時查詢。"
+  ],
+  "csa-server の TCP フロントエンド。ローカルや自前サーバーで CSA 対局場を立てるときの実行形。": [
+    "TCP frontend for hosting CSA games locally or on your own server.",
+    "TCP 前端，可在本机或自建服务器上运行 CSA 对弈。",
+    "TCP 前端，可在本機或自行架設的伺服器上執行 CSA 對弈。"
+  ],
+  "csa-server の Cloudflare Workers フロントエンド。本番の対局サーバーとして稼働し、棋譜を R2 に保存する。": [
+    "Cloudflare Workers frontend for the live CSA server, storing game records in R2.",
+    "正式 CSA 服务器的 Cloudflare Workers 前端，棋谱保存在 R2。",
+    "正式 CSA 伺服器的 Cloudflare Workers 前端，棋譜儲存在 R2。"
+  ],
+  "CSA プロトコル (対局通信規約) のコア実装。csa-client と csa-server の両方がこれを共有する。": [
+    "Core CSA game protocol implementation shared by the client and server.",
+    "客户端与服务器共用的 CSA 对弈协议核心实现。",
+    "用戶端與伺服器共用的 CSA 對弈協定核心實作。"
+  ],
+  "エンジン本体。ビットボードの盤面表現、Alpha-Beta 探索、NNUE 評価関数の推論、置換表、Lazy SMP をこの crate が担う。": [
+    "The core engine: bitboards, alpha–beta search, NNUE inference, a transposition table and Lazy SMP.",
+    "引擎核心：位棋盘、Alpha–Beta 搜索、NNUE 推理、置换表与 Lazy SMP。",
+    "引擎核心：位元棋盤、Alpha–Beta 搜尋、NNUE 推論、置換表與 Lazy SMP。"
+  ],
+  "外部のコンピュータ将棋レーティング対局場。rshogi は csa-client 経由で参加する。": [
+    "External rating server for computer shogi. rshogi connects using the CSA client.",
+    "外部电脑将棋等级分平台，rshogi 通过 CSA 客户端参赛。",
+    "外部電腦將棋評分平台，rshogi 透過 CSA 用戶端參賽。"
+  ]
+}

@@ -1,0 +1,6 @@
+---
+import Article from '../../../components/Article.astro';
+import { articlePaths } from '../../../i18n/articles';
+export const getStaticPaths = () => articlePaths('zh-CN');
+---
+<Article {...Astro.props} />

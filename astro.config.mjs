@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
+import { articleRoute, route } from "./src/i18n/locales.mjs";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 import { draftEditorPlugin } from "./src/markdown/draft-editor.mjs";
@@ -8,7 +9,7 @@ import { urlEmbeds } from "./src/markdown/url-embeds.mjs";
 function articleLastmods() {
   const dir = new URL("./src/content/articles/", import.meta.url);
   const lastmods = new Map();
-  for (const file of readdirSync(dir)) {
+  for (const file of readdirSync(dir, { recursive: true })) {
     if (!file.endsWith(".md")) continue;
     const text = readFileSync(new URL(file, dir), "utf8");
     const lines = text.split(/\r?\n/).map((line) => line.trim());
@@ -21,19 +22,34 @@ function articleLastmods() {
         .trim();
     if (pick("draft") === "true") continue;
     const date = pick("updated") ?? pick("date");
-    if (date) lastmods.set(`https://sh11235.com/articles/${file.slice(0, -3)}/`, new Date(date));
+    if (date) {
+      const { locale, slug } = articleRoute(file.slice(0, -3));
+      lastmods.set(
+        new URL(route(locale, `/articles/${slug}/`), "https://sh11235.com").href,
+        new Date(date),
+      );
+    }
   }
   return lastmods;
 }
 const lastmods = articleLastmods();
 
 export default defineConfig({
+  i18n: {
+    defaultLocale: "ja",
+    locales: ["ja", "en", "zh-CN", "zh-TW"],
+    routing: { prefixDefaultLocale: false },
+  },
   site: "https://sh11235.com",
   vite: {
     plugins: [draftEditorPlugin(new URL("./src/content/articles/", import.meta.url))],
   },
   integrations: [
     sitemap({
+      i18n: {
+        defaultLocale: "ja",
+        locales: { ja: "ja", en: "en", "zh-CN": "zh-CN", "zh-TW": "zh-TW" },
+      },
       serialize(item) {
         const lastmod = lastmods.get(item.url);
         return lastmod ? { ...item, lastmod: lastmod.toISOString() } : item;

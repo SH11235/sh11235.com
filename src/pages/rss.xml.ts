@@ -1,9 +1,13 @@
+import { articleRoute } from "../i18n/locales.mjs";
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 
 export const GET: APIRoute = async (context) => {
-  const articles = await getCollection("articles", ({ data }) => !data.draft);
+  const articles = await getCollection(
+    "articles",
+    ({ data, id }) => !data.draft && articleRoute(id).locale === "ja",
+  );
   return rss({
     title: "SH11235",
     description: "将棋ソフトウェア開発の記事",

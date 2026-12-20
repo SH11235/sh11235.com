@@ -39,3 +39,9 @@ date: 2026-08-11
 MD
 git add . && git commit && git push   # → CD で https://sh11235.com/articles/my-post/ が生える
 ```
+
+## 多言語ページ
+
+日本語の URL はそのまま、英語は `/en/`、簡体字は `/zh-CN/`、繁体字は `/zh-TW/` に置く。素のトップ `/` だけ、保存した選択またはブラウザー言語で移動する。個別ページの URL は自動変更しない。
+
+翻訳記事は `src/content/articles/<locale>/<元記事と同じslug>.md` に置く。公開した翻訳だけが本文の言語切替・hreflang とサイトマップに現れる。既存の RSS は日本語のみ。翻訳側にも `date` と必要に応じて `updated` を設定する。変更後は `pnpm build && node --test tests/i18n.test.mjs`。

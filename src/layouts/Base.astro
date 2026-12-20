@@ -1,6 +1,16 @@
 ---
 import '../styles/global.css';
+import { labels, languageNames, type Locale } from '../i18n/ui';
+import { locales, route } from '../i18n/locales.mjs';
+const locale: Locale = Astro.props.locale ?? 'ja';
+const t = labels[locale];
+const originalPath = locale === 'ja' ? Astro.url.pathname : Astro.url.pathname.slice(locale.length + 1) || '/';
+const defaultAlternates = ['/', '/shogi/', '/articles/'].includes(originalPath)
+  ? Object.fromEntries(locales.map((lang) => [lang, route(lang, originalPath)])) : {};
+const alternates = Astro.props.alternates ?? defaultAlternates;
 interface Props {
+  locale?: Locale;
+  alternates?: Partial<Record<Locale, string>>;
   title?: string;
   description?: string;
   headline?: string;
@@ -11,8 +21,8 @@ interface Props {
   jsonLd?: Record<string, unknown>;
 }
 const {
-  title = 'SH11235 — 将棋にまつわるソフトを全部作る',
-  description = '将棋エンジン rshogi、CSA 対局サーバー、将棋アプリ ラム将棋、NNUE 学習ツール tatara など、将棋にまつわるソフトウェアを Rust で自作しています。',
+  title = `SH11235 — ${t[15]}`,
+  description = t[4],
   headline,
   image,
   ogType = 'website',
@@ -26,7 +36,7 @@ const imageUrl = image ? new URL(image, Astro.site ?? Astro.url.origin).href : u
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
 ---
 <!doctype html>
-<html lang="ja">
+<html lang={locale}>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -49,6 +59,9 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
 {imageUrl && <meta name="twitter:image:alt" content={title} />}
 <link rel="alternate" type="application/rss+xml" title="SH11235 RSS" href="/rss.xml" />
 <link rel="canonical" href={canonicalUrl} />
+{Object.keys(alternates).length > 1 && Object.entries(alternates).map(([lang, path]) =>
+  <link rel="alternate" hreflang={lang} href={new URL(path, Astro.site)} />
+)}
 {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
@@ -60,17 +73,46 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
 <body>
 
 <header class="site">
-  <div class="mei"><a href="/">SH11235</a>{headline ? <h1>{headline}</h1> : <small>shogi software</small>}</div>
+  <div class="mei"><a href={route(locale)}>SH11235</a>{headline ? <h1>{headline}</h1> : <small>shogi software</small>}</div>
   <nav>
-    <a href="/shogi/">将棋ソフト</a>
-    <a href="/articles/">記事</a>
+    <a href={route(locale, "/shogi/")}>{t[1]}</a>
+    <a href={route(locale, "/articles/")}>{t[2]}</a>
     <a href="https://github.com/SH11235" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
+  {Object.keys(alternates).length > 1 && <nav aria-label={t[0]} class="locale-links">
+    {Object.entries(alternates).map(([lang, path]) => <a lang={lang} hreflang={lang} href={path}
+      data-locale-choice={lang} aria-current={lang === locale ? 'page' : undefined}>
+      {languageNames[lang as Locale]}
+    </a>)}
+  </nav>}
 </header>
 
 <slot />
 
-<footer>© SH11235 — <a href="https://github.com/SH11235/sh11235.com">このページのソース</a> · <a href="/rss.xml">RSS</a></footer>
+<footer>© SH11235 — <a href="https://github.com/SH11235/sh11235.com">{t[3]}</a> · <a href="/rss.xml">RSS</a></footer>
 
 </body>
 </html>
+
+<script>
+  import { homeRedirect } from '../i18n/locales.mjs';
+  let preferred;
+  try { preferred = localStorage.getItem('sh11235-locale'); } catch { /* preference optional */ }
+  const next = homeRedirect(location.pathname, preferred, navigator.languages ?? [navigator.language]);
+  if (next) location.replace(next + location.search + location.hash);
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-locale-choice]')) {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
+      try { localStorage.setItem('sh11235-locale', link.dataset.localeChoice ?? 'ja'); } catch { /* preference optional */ }
+    });
+  }
+</script>
+<style>
+  header.site:has(.locale-links) { flex-wrap: wrap; }
+  header.site .locale-links { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin-top: .4rem; }
+  header.site .locale-links a { margin: 0; padding-block: .15rem; }
+  @media (max-width: 720px) {
+    header.site .locale-links { grid-column: 1 / -1; grid-row: 3; }
+  }
+  .locale-links [aria-current='page'] { text-decoration: underline; text-underline-offset: .2em; }
+</style>
