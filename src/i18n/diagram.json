@@ -32,23 +32,23 @@
   "加工": ["Process", "处理", "處理"],
   "変換": ["Convert", "转换", "轉換"],
   "ラベル付与": ["Label", "添加标签", "加上標籤"],
-  "候補展開": ["Find candidates", "扩展候选", "展開候選"],
-  "negamax 逆伝播": ["Negamax propagation", "Negamax 反向传播", "Negamax 反向傳播"],
+  "候補展開": ["Expand candidates", "扩展候选", "展開候選"],
+  "negamax 逆伝播": ["Negamax backprop", "Negamax 反向传播", "Negamax 反向傳播"],
   "対局・評価": ["Matches / evaluation", "对弈与评测", "對弈與評測"],
   "jsonl_to_psv で教師へ還流": [
     "jsonl_to_psv → training data",
     "jsonl_to_psv 转为训练数据",
     "jsonl_to_psv 轉為訓練資料"
   ],
-  "検証・ベンチ ×13": ["Checks / benchmarks ×13", "验证与基准 ×13", "驗證與基準測試 ×13"],
-  "学習ツールへ": ["Go to trainer", "打开训练工具", "開啟訓練工具"],
+  "検証・ベンチ ×13": ["Checks / benchmarks ×13", "验证与基准测试 ×13", "驗證與基準測試 ×13"],
+  "学習ツールへ": ["Go to trainer", "前往训练工具", "前往訓練工具"],
   "NNUE 評価関数の学習ツール。手で fusion した CUDA カーネルで爆速。bullet-shogi から発展。": [
     "Trains NNUE networks with hand-fused CUDA kernels. It grew out of bullet-shogi.",
     "使用手动融合的 CUDA 内核训练 NNUE，源于 bullet-shogi。",
     "使用手動融合的 CUDA 核心訓練 NNUE，源自 bullet-shogi。"
   ],
   "学習実験の記録・可視化 Web アプリ。loss カーブの重ね描き比較、lineage 連結、NNUE・エンジンバイナリの管理。": [
-    "Tracks and visualizes training experiments: compare loss curves, follow model lineage, and organize NNUE and engine binaries.",
+    "Tracks and visualizes training experiments: compare loss curves, link model lineage and manage NNUE weights and engine binaries.",
     "记录并可视化训练实验：比较损失曲线、追踪模型谱系、管理 NNUE 和引擎二进制文件。",
     "記錄並視覺化訓練實驗：比較損失曲線、追蹤模型譜系、管理 NNUE 與引擎執行檔。"
   ],
@@ -59,7 +59,7 @@
   ],
   "CSA プロトコルの対局サーバー。本番は Cloudflare Workers + R2 で稼働中。TCP 版フロントもある。": [
     "CSA game server. Production runs on Cloudflare Workers and R2; a TCP frontend is also available.",
-    "CSA 对弈服务器。正式环境运行在 Cloudflare Workers 与 R2，也提供 TCP 前端。",
+    "CSA 对弈服务器。生产环境运行在 Cloudflare Workers 与 R2 上，也提供 TCP 前端。",
     "CSA 對弈伺服器。正式環境執行於 Cloudflare Workers 與 R2，也提供 TCP 前端。"
   ],
   "CSA 対局クライアント。USI エンジンを CSA プロトコルへ橋渡しし、自前サーバーにも floodgate にも接続できる。": [
@@ -68,14 +68,14 @@
     "將 USI 引擎連接到自建 CSA 伺服器或 floodgate。"
   ],
   "ビルドタスク集。cargo xtask build --edition で、HalfKP / LayerStack など NNUE アーキテクチャ別の推論 edition バイナリをビルドする。preset は rshogi-core の Cargo.toml に edition-* feature として定義。": [
-    "Build tools. Use cargo xtask build --edition to build inference binaries for architectures such as HalfKP and LayerStack. Presets are edition-* features in rshogi-core’s Cargo.toml.",
-    "构建工具。cargo xtask build --edition 可构建 HalfKP、LayerStack 等推理版本，预设为 rshogi-core Cargo.toml 中的 edition-* 特性。",
-    "建置工具。cargo xtask build --edition 可建置 HalfKP、LayerStack 等推論版本，預設為 rshogi-core Cargo.toml 中的 edition-* 功能。"
+    "Build tasks. Use cargo xtask build --edition to build inference binaries for architectures such as HalfKP and LayerStack. Presets are edition-* features in rshogi-core’s Cargo.toml.",
+    "构建工具。cargo xtask build --edition 可构建 HalfKP、LayerStack 等架构的推理版本，各预设以 edition-* 特性的形式定义在 rshogi-core 的 Cargo.toml 中。",
+    "建置工具。cargo xtask build --edition 可建置 HalfKP、LayerStack 等架構的推論版本，各預設組態以 edition-* feature 的形式定義在 rshogi-core 的 Cargo.toml 中。"
   ],
   "USI (Universal Shogi Interface) プロトコルの実装。GUI や対局ツールとエンジンをつなぐ入出力層。": [
-    "The Universal Shogi Interface (USI) connects the engine to GUIs and match tools.",
-    "USI（通用将棋接口）连接引擎、图形界面与对弈工具。",
-    "USI（通用將棋介面）連接引擎、圖形介面與對弈工具。"
+    "Implements the Universal Shogi Interface (USI), the I/O layer that connects the engine to GUIs and match tools.",
+    "USI（通用将棋接口）协议的实现，连接引擎与图形界面、对弈工具。",
+    "USI（通用將棋介面）協定的實作，連接引擎與圖形介面、對弈工具。"
   ],
   "定跡データベースの読み書きと参照。book_* ツール群が作った定跡を engine が対局で引く。": [
     "Reads and writes opening-book databases built by the book_* tools; the engine consults them during play.",
@@ -84,13 +84,13 @@
   ],
   "csa-server の TCP フロントエンド。ローカルや自前サーバーで CSA 対局場を立てるときの実行形。": [
     "TCP frontend for hosting CSA games locally or on your own server.",
-    "TCP 前端，可在本机或自建服务器上运行 CSA 对弈。",
-    "TCP 前端，可在本機或自行架設的伺服器上執行 CSA 對弈。"
+    "TCP 前端，可在本机或自己的服务器上搭建 CSA 对弈服务。",
+    "TCP 前端，可在本機或自己的伺服器上架設 CSA 對弈服務。"
   ],
   "csa-server の Cloudflare Workers フロントエンド。本番の対局サーバーとして稼働し、棋譜を R2 に保存する。": [
     "Cloudflare Workers frontend for the live CSA server, storing game records in R2.",
-    "正式 CSA 服务器的 Cloudflare Workers 前端，棋谱保存在 R2。",
-    "正式 CSA 伺服器的 Cloudflare Workers 前端，棋譜儲存在 R2。"
+    "生产环境 CSA 服务器的 Cloudflare Workers 前端，棋谱保存在 R2。",
+    "正式環境 CSA 伺服器的 Cloudflare Workers 前端，棋譜儲存在 R2。"
   ],
   "CSA プロトコル (対局通信規約) のコア実装。csa-client と csa-server の両方がこれを共有する。": [
     "Core CSA game protocol implementation shared by the client and server.",
@@ -105,6 +105,6 @@
   "外部のコンピュータ将棋レーティング対局場。rshogi は csa-client 経由で参加する。": [
     "External rating server for computer shogi. rshogi connects using the CSA client.",
     "外部电脑将棋等级分平台，rshogi 通过 CSA 客户端参赛。",
-    "外部電腦將棋評分平台，rshogi 透過 CSA 用戶端參賽。"
+    "外部電腦將棋積分對弈平台，rshogi 透過 CSA 用戶端參賽。"
   ]
 }
