@@ -1,4 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { articleRoute, route } from "./src/i18n/locales.mjs";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
@@ -7,11 +9,11 @@ import { urlEmbeds } from "./src/markdown/url-embeds.mjs";
 
 // 記事 URL → 最後に本文を直した日。content collection は config からは読めないので frontmatter を直接読む
 function articleLastmods() {
-  const dir = new URL("./src/content/articles/", import.meta.url);
+  const dir = fileURLToPath(new URL("./src/content/articles/", import.meta.url));
   const lastmods = new Map();
   for (const file of readdirSync(dir, { recursive: true })) {
     if (!file.endsWith(".md")) continue;
-    const text = readFileSync(new URL(file, dir), "utf8");
+    const text = readFileSync(join(dir, file), "utf8");
     const lines = text.split(/\r?\n/).map((line) => line.trim());
     const fmEnd = lines.indexOf("---", 1);
     const frontmatter = lines[0] === "---" && fmEnd > 0 ? lines.slice(1, fmEnd) : [];

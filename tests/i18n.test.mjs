@@ -13,10 +13,9 @@ test("root uses explicit language before the first supported browser locale", ()
   assert.equal(homeRedirect("/", null, ["ja-JP", "en"]), undefined);
   assert.equal(homeRedirect("/articles/denryusen7/", "en", ["en"]), undefined);
   assert.equal(homeRedirect("/en/", "ja", ["ja"]), undefined);
-  assert.deepEqual(articleRoute("zh-tw/shogi-project-map"), {
-    locale: "zh-TW",
-    slug: "shogi-project-map",
-  });
+  for (const id of ["zh-tw/shogi-project-map", "zh-TW\\shogi-project-map"]) {
+    assert.deepEqual(articleRoute(id), { locale: "zh-TW", slug: "shogi-project-map" });
+  }
 });
 
 test("build output has reciprocal locale links and localized lastmod, not fallback articles", () => {

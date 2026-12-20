@@ -19,9 +19,10 @@ export function homeRedirect(path, saved, languages) {
   if (locale !== "ja") return route(locale);
 }
 export function articleRoute(id) {
-  const [head, ...tail] = id.split("/");
+  const normalized = id.replaceAll("\\", "/");
+  const [head, ...tail] = normalized.split("/");
   const prefix = locales.find((locale) => locale.toLowerCase() === head.toLowerCase());
   const locale = prefix && tail.length > 0 ? prefix : "ja";
-  const slug = !prefix || tail.length === 0 ? id : tail.join("/");
+  const slug = !prefix || tail.length === 0 ? normalized : tail.join("/");
   return { locale, slug };
 }
