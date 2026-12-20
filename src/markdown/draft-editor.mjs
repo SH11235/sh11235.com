@@ -1,6 +1,7 @@
-import { readFile, stat, writeFile } from "node:fs/promises";
+import { readFile, realpath, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { locales } from "../i18n/locales.mjs";
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
@@ -72,11 +73,31 @@ async function readJsonBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
+// Astro can lowercase the directory portion of a collection ID. Use only
+// known locale IDs and reconstruct the directory from the canonical spelling.
+const articleLocaleDirs = new Map(
+  locales.filter((locale) => locale !== "ja").map((locale) => [locale.toLowerCase(), locale]),
+);
+
 function resolveArticlePath(articlesDirPath, slug) {
-  if (typeof slug !== "string" || !SLUG_RE.test(slug)) return null;
-  const target = path.resolve(articlesDirPath, `${slug}.md`);
-  if (!target.startsWith(articlesDirPath + path.sep)) return null;
-  return target;
+  if (typeof slug !== "string") return null;
+  const parts = slug.split("/");
+  const leaf = parts.pop();
+  if (!SLUG_RE.test(leaf)) return null;
+  const folder = parts.length === 1 ? articleLocaleDirs.get(parts[0].toLowerCase()) : undefined;
+  if (parts.length !== 0 && !folder) return null;
+  const target = path.resolve(articlesDirPath, folder ?? "", `${leaf}.md`);
+  return target.startsWith(articlesDirPath + path.sep) ? target : null;
+}
+
+async function readArticle(articlesDirPath, filePath) {
+  const root = await realpath(articlesDirPath);
+  const expected = path.resolve(root, path.relative(articlesDirPath, filePath));
+  // Don't allow even an in-tree symlink to alias a different article.
+  if ((await realpath(filePath)) !== expected) throw new Error("unexpected article path");
+  const info = await stat(expected);
+  if (!info.isFile()) throw new Error("not a file");
+  return [await readFile(expected, "utf8"), info, expected];
 }
 
 /**
@@ -119,7 +140,7 @@ export function draftEditorPlugin(articlesDirUrl) {
             return;
           }
           try {
-            const [content, info] = await Promise.all([readFile(filePath, "utf8"), stat(filePath)]);
+            const [content, info] = await readArticle(articlesDirPath, filePath);
             if (!isDraftMarkdown(content)) {
               sendJson(res, 403, { error: "only draft articles can be edited" });
               return;
@@ -152,7 +173,7 @@ export function draftEditorPlugin(articlesDirUrl) {
           }
 
           try {
-            const [current, info] = await Promise.all([readFile(filePath, "utf8"), stat(filePath)]);
+            const [current, info, target] = await readArticle(articlesDirPath, filePath);
             if (!isDraftMarkdown(current)) {
               sendJson(res, 403, { error: "only draft articles can be edited" });
               return;
@@ -166,9 +187,9 @@ export function draftEditorPlugin(articlesDirUrl) {
             }
 
             const normalized = content.replace(/\r\n/g, "\n").replace(/\n*$/, "\n");
-            await writeFile(filePath, normalized, "utf8");
+            await writeFile(target, normalized, "utf8");
             server.watcher.emit("change", filePath);
-            const updated = await stat(filePath);
+            const updated = await stat(target);
             sendJson(res, 200, { ok: true, mtimeMs: updated.mtimeMs });
           } catch {
             sendJson(res, 500, { error: "failed to save file" });

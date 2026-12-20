@@ -37,6 +37,12 @@ test("build output has reciprocal locale links and localized lastmod, not fallba
         .split("<url>")
         .find((item) => item.startsWith(`<loc>https://sh11235.com${url}</loc>`));
       assert.ok(entry, url);
+      for (const peer of locales) {
+        assert.ok(
+          entry.includes(`hreflang="${peer}" href="https://sh11235.com${route(peer, path)}"`),
+          `${url} sitemap alternate ${peer}`,
+        );
+      }
       if (path.endsWith("shogi-project-map/")) assert.match(entry, /<lastmod>2026-12-21/);
     }
     if (lang !== "ja")
@@ -44,5 +50,10 @@ test("build output has reciprocal locale links and localized lastmod, not fallba
   }
   const jpOnly = readFileSync("dist/articles/denryusen7/index.html", "utf8");
   assert.doesNotMatch(jpOnly, /hreflang=/);
+  const jpOnlyEntry = sitemap
+    .split("<url>")
+    .find((item) => item.startsWith("<loc>https://sh11235.com/articles/denryusen7/</loc>"));
+  assert.ok(jpOnlyEntry);
+  assert.doesNotMatch(jpOnlyEntry, /hreflang=/);
   assert.doesNotMatch(readFileSync("dist/rss.xml", "utf8"), /zh-CN|zh-TW|\/en\/articles/);
 });
