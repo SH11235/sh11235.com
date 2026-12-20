@@ -24,6 +24,10 @@ export const labels = {
     "ソフトウェア相関図",
     "▸ で内訳、＋ で説明を開く。図は左右にスクロールできます。",
     "将棋ソフトウェア開発の記事一覧",
+    "コピー",
+    "コードをコピー",
+    "コピーしました",
+    "コピー失敗",
   ],
   en: [
     "Language",
@@ -50,6 +54,10 @@ export const labels = {
     "Software map",
     "Use ▸ for subprojects and + for details. Scroll horizontally to explore.",
     "Articles on developing shogi software",
+    "Copy",
+    "Copy code",
+    "Copied",
+    "Copy failed",
   ],
   "zh-CN": [
     "语言",
@@ -76,6 +84,10 @@ export const labels = {
     "软件关系图",
     "点击 ▸ 查看下级，点击 ＋ 查看说明，可横向滚动。",
     "将棋软件开发文章",
+    "复制",
+    "复制代码",
+    "已复制",
+    "复制失败",
   ],
   "zh-TW": [
     "語言",
@@ -102,6 +114,10 @@ export const labels = {
     "軟體關係圖",
     "點選 ▸ 查看下層，點選 ＋ 查看說明，可橫向捲動。",
     "將棋軟體開發文章",
+    "複製",
+    "複製程式碼",
+    "已複製",
+    "複製失敗",
   ],
 } as const;
 export type Locale = keyof typeof labels;

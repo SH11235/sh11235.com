@@ -39,7 +39,8 @@ const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${S
   jsonLd={jsonLd}
 >
   <div class="article-wrap">
-    <article class="prose" data-draft={article.data.draft ? 'true' : undefined}>
+    <article class="prose" data-draft={article.data.draft ? 'true' : undefined}
+      data-copy={t[24]} data-copy-code={t[25]} data-copied={t[26]} data-copy-failed={t[27]}>
       <a class="backlink" href={route(locale,"/articles/")}>← {t[2]}</a>
       {import.meta.env.DEV && article.data.draft && <DraftEditor slug={article.id} />}
       <h1>{article.data.title}</h1>
@@ -92,6 +93,7 @@ const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${S
 
     // コードブロックのコピーボタン。pre 自体は横スクロールするため、ボタンは
     // pre を包む wrapper に絶対配置してスクロールに追従させない。
+    const copyText = document.querySelector<HTMLElement>('article.prose')?.dataset ?? {};
     for (const pre of document.querySelectorAll('.prose pre')) {
       const code = pre.querySelector('code');
       if (!code) continue;
@@ -102,18 +104,18 @@ const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${S
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'copy-btn';
-      btn.textContent = 'コピー';
-      btn.setAttribute('aria-label', 'コードをコピー');
+      btn.textContent = copyText.copy ?? '';
+      btn.setAttribute('aria-label', copyText.copyCode ?? '');
       btn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(code.innerText.replace(/\n$/, ''));
-          btn.textContent = 'コピーしました';
+          btn.textContent = copyText.copied ?? '';
         } catch {
-          btn.textContent = 'コピー失敗';
+          btn.textContent = copyText.copyFailed ?? '';
         }
         btn.classList.add('copied');
         setTimeout(() => {
-          btn.textContent = 'コピー';
+          btn.textContent = copyText.copy ?? '';
           btn.classList.remove('copied');
         }, 1500);
       });
