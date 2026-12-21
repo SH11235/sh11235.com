@@ -20,6 +20,7 @@ draft: true
    (notes/20260716-tatara-public-data-standard-recipe.md、experiments/trainer-accuracy-baseline/20260714-halfkp256-standard-accuracy.md)。
    その後の tatara の HalfKP の伸びは v0.6.0 の backend の差し替えの +5.9% (v0.8.x の高速化は LayerStack 向け) なので、今は約 17〜18 倍の見込み。
    本文は 7 月の計測値 (約 17 倍) と、+5.9% を掛けた今の見込み (約 18 倍) で書いた。
+   LayerStack は 2026-12-22 に sh11235 の RTX 3080 Ti で実測 (rshogi-notes tatara/20261222-layerstack-speed-vs-nnue-pytorch/findings.md、nnue-pytorch は nodchip fork の 2026-05-01 の版)。
 3. RTX 5090: 発言「9〜10 月に購入」→ 6 月には tatara の高速化で使っていた
    (experiments/tatara/2026-06-20-threat-full-screening-alloptim-5090.md、tatara の記事 7/14 にも 5090 の速度)。購入日そのものは未確認。
 4. bullet-shogi の速さ: 発言「3 倍、丸 1 日が 8 時間」→ tatara の記事の「nnue-pytorch より 2 倍程度 (環境や学習ターゲットによる)」。
@@ -53,7 +54,7 @@ CUDA Oxides / キューダオキサイド → cuda-oxide (NVlabs。CUDA のラ�
 
 - 将棋エンジン [rshogi](https://github.com/SH11235/rshogi) を Rust でゼロから自作
 - WCSC36 (第36回世界コンピュータ将棋選手権) に「奏乗」チームの一員として参加し、**決勝リーグ 6 位**
-- NNUE の学習器 [tatara](https://github.com/SH11235/tatara) を自作し、nnue-pytorch と比べて **約 18 倍** の速さに
+- NNUE の学習器 [tatara](https://github.com/SH11235/tatara) を自作し、nnue-pytorch と比べて HalfKP で **約 18 倍**、LayerStack で **約 5〜8 倍** の速さに
 - 第7回世界将棋AI電竜戦に「ラム将棋」で初参加し、**決勝リーグ 3 位**
 - Threat 特徴つきの NNUE で、電竜戦のモデルから **+99.8 nElo**
 
@@ -160,6 +161,7 @@ CUDA の知見は無いものの、要は計測してボトルネックを潰し
 
 - 7 月の公開時点で、bullet-shogi の **2 倍以上** の速さ。HalfKP 256x2-32-32 で、RTX 3080 Ti なら **毎秒 1,000 万局面**、RTX 5090 なら **毎秒 1,340 万局面** ([tatara の記事](https://note.com/ramu_shogi_dev/n/n44fa570ac214))
 - 7 月に、同じ GPU (RTX 3080 Ti) と同じデータで HalfKP 256x2-32-32 を 160 億局面学習して比べると、tatara **52 分**、bullet-shogi **2 時間 24 分**、nnue-pytorch **14 時間 34 分** で、nnue-pytorch の約 **17 倍** の速さでした ([tatara 標準レシピと学習結果](https://note.com/ramu_shogi_dev/n/ndb0d9f2f2187))。その後の tatara の高速化 (この構成では +5.9%) を掛けると、今は約 **18 倍** の見込みです
+- 今主に使っている LayerStack (HalfKA_hm 1536x16x32、進行度 8 バケット) では、12 月に同じ GPU で測ると、nnue-pytorch は毎秒 **28.8 万局面**、tatara (--all-optim) は同じ batch 16,384 で **152 万局面** (約 **5.3 倍**)、tatara で普段使う batch 65,536 で **219 万局面** (約 **7.6 倍**) でした
 
 学習の条件は [tatara 標準レシピと学習結果](https://note.com/ramu_shogi_dev/n/ndb0d9f2f2187)、教師データの加工の影響は [教師データの前処理の影響](https://note.com/ramu_shogi_dev/n/nb96e4014ee01) にまとめています。
 
