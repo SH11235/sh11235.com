@@ -46,39 +46,70 @@
   </head>
   <body>
     <h1>将棋 AI まわりのリポジトリの年表 (2025 年 5 月 → 2026 年 12 月)</h1>
-    <p class="sub">帯はリポジトリの最初のコミットから今まで。点は主な機能が入った日 (リリースと git log による)</p>
+    <p class="sub">
+      帯はリポジトリの最初のコミットから今まで。点は主な機能が入った日 (リリースと git log による)
+    </p>
     <svg id="chart" width="1104"></svg>
     <script>
       const lanes = [
-        { name: "rshogi", sub: "将棋エンジン・ツール群", start: "2025-05-10", events: [
-          ["2025-07-13", "探索部と NNUE"],
-          ["2026-01-27", "ツール群"],
-          ["2026-04-19", "CSA 対局サーバー"],
-          ["2026-05-24", "v1.0.0"],
-          ["2026-12-09", "DL 系のエンジン"],
-        ] },
-        { name: "ラム将棋", sub: "Web アプリ", start: "2025-05-10", events: [
-          ["2026-01-27", "公開"],
-          ["2026-03-15", "通信対局"],
-          ["2026-10-23", "軽量の COCO"],
-          ["2026-12-10", "研究ノート・多言語"],
-        ] },
-        { name: "bullet-shogi", sub: "学習器 (bullet の fork)", start: "2026-01-10", end: "2026-10-05", events: [] },
-        { name: "tatara", sub: "学習器", start: "2026-05-09", events: [
-          ["2026-05-23", "公開"],
-          ["2026-07-03", "毎秒 1,000 万局面"],
-          ["2026-07-19", "CUDA C++ で Windows 対応"],
-          ["2026-11-02", "LayerStack を 1.4〜1.7 倍速く"],
-          ["2026-11-26", "Threat 特徴"],
-        ] },
-        { name: "nnue-lab", sub: "実験管理", start: "2026-03-24", events: [
-          ["2026-08-11", "一般公開"],
-          ["2026-08-22", "AI から操作"],
-          ["2026-12-18", "支援者向けの閲覧"],
-        ] },
-        { name: "ラムデスク", sub: "開発ボード", start: "2026-11-16", events: [
-          ["2026-12-01", "チケットのボード"],
-        ] },
+        {
+          name: "rshogi",
+          sub: "将棋エンジン・ツール群",
+          start: "2025-05-10",
+          events: [
+            ["2025-07-13", "探索部と NNUE"],
+            ["2026-01-27", "ツール群"],
+            ["2026-04-19", "CSA 対局サーバー"],
+            ["2026-05-24", "v1.0.0"],
+            ["2026-12-09", "DL 系のエンジン"],
+          ],
+        },
+        {
+          name: "ラム将棋",
+          sub: "Web アプリ",
+          start: "2025-05-10",
+          events: [
+            ["2026-01-27", "公開"],
+            ["2026-03-15", "通信対局"],
+            ["2026-10-23", "軽量の COCO"],
+            ["2026-12-10", "研究ノート・多言語"],
+          ],
+        },
+        {
+          name: "bullet-shogi",
+          sub: "学習器 (bullet の fork)",
+          start: "2026-01-10",
+          end: "2026-10-05",
+          events: [],
+        },
+        {
+          name: "tatara",
+          sub: "学習器",
+          start: "2026-05-09",
+          events: [
+            ["2026-05-23", "公開"],
+            ["2026-07-03", "毎秒 1,000 万局面"],
+            ["2026-07-19", "CUDA C++ で Windows 対応"],
+            ["2026-11-02", "LayerStack を 1.4〜1.7 倍速く"],
+            ["2026-11-26", "Threat 特徴"],
+          ],
+        },
+        {
+          name: "nnue-lab",
+          sub: "実験管理",
+          start: "2026-03-24",
+          events: [
+            ["2026-08-11", "一般公開"],
+            ["2026-08-22", "AI から操作"],
+            ["2026-12-18", "支援者向けの閲覧"],
+          ],
+        },
+        {
+          name: "ラムデスク",
+          sub: "開発ボード",
+          start: "2026-11-16",
+          events: [["2026-12-01", "チケットのボード"]],
+        },
       ];
       const marks = [
         ["2026-05-03", "WCSC36"],
@@ -86,8 +117,13 @@
       ];
       const NS = "http://www.w3.org/2000/svg";
       const svg = document.getElementById("chart");
-      const W = 1104, labelW = 190, right = 16, TOP = 34, laneH = 104;
-      const t0 = Date.parse("2025-05-01"), t1 = Date.parse("2027-01-01");
+      const W = 1104,
+        labelW = 190,
+        right = 16,
+        TOP = 34,
+        laneH = 104;
+      const t0 = Date.parse("2025-05-01"),
+        t1 = Date.parse("2027-01-01");
       const x = (d) => labelW + ((Date.parse(d) - t0) / (t1 - t0)) * (W - labelW - right);
       const H = TOP + lanes.length * laneH + 24;
       svg.setAttribute("height", H);
@@ -97,7 +133,11 @@
         parent.appendChild(e);
         return e;
       };
-      const text = (s, attrs) => { const t = el("text", attrs); t.textContent = s; return t; };
+      const text = (s, attrs) => {
+        const t = el("text", attrs);
+        t.textContent = s;
+        return t;
+      };
 
       // 月の目盛り (四半期ごとに線と文字)
       for (let y = 2025; y <= 2026; y++) {
@@ -106,32 +146,88 @@
           if (Date.parse(d) < t0) continue;
           const xx = x(d);
           if (m === 1 || m % 3 === 1) {
-            el("line", { x1: xx, x2: xx, y1: TOP - 6, y2: H - 8, stroke: "var(--grid)", "stroke-width": 1 });
-            text(m === 1 ? `${y}年1月` : `${m}月`, { x: xx + 4, y: TOP - 12, "font-size": 14, fill: "var(--text2)", "font-weight": m === 1 ? 700 : 400 });
+            el("line", {
+              x1: xx,
+              x2: xx,
+              y1: TOP - 6,
+              y2: H - 8,
+              stroke: "var(--grid)",
+              "stroke-width": 1,
+            });
+            text(m === 1 ? `${y}年1月` : `${m}月`, {
+              x: xx + 4,
+              y: TOP - 12,
+              "font-size": 14,
+              fill: "var(--text2)",
+              "font-weight": m === 1 ? 700 : 400,
+            });
           }
         }
       }
       // 大会の日
       for (const [d, name] of marks) {
         const xx = x(d);
-        el("line", { x1: xx, x2: xx, y1: TOP - 6, y2: H - 20, stroke: "var(--event)", "stroke-width": 1.5, "stroke-dasharray": "4 4" });
-        text(name, { x: xx, y: H - 2, "font-size": 14, fill: "var(--text2)", "text-anchor": "middle" });
+        el("line", {
+          x1: xx,
+          x2: xx,
+          y1: TOP - 6,
+          y2: H - 20,
+          stroke: "var(--event)",
+          "stroke-width": 1.5,
+          "stroke-dasharray": "4 4",
+        });
+        text(name, {
+          x: xx,
+          y: H - 2,
+          "font-size": 14,
+          fill: "var(--text2)",
+          "text-anchor": "middle",
+        });
       }
 
       lanes.forEach((lane, i) => {
         const cy = TOP + i * laneH + laneH / 2;
-        text(lane.name, { x: 0, y: cy - 2, "font-size": 18, "font-weight": 700, fill: "var(--text)" });
+        text(lane.name, {
+          x: 0,
+          y: cy - 2,
+          "font-size": 18,
+          "font-weight": 700,
+          fill: "var(--text)",
+        });
         text(lane.sub, { x: 0, y: cy + 18, "font-size": 13, fill: "var(--text2)" });
-        const xs = x(lane.start), xe = x(lane.end || "2026-12-22");
-        el("rect", { x: xs, y: cy - 4, width: xe - xs, height: 8, rx: 4, fill: "var(--series-soft)" });
+        const xs = x(lane.start),
+          xe = x(lane.end || "2026-12-22");
+        el("rect", {
+          x: xs,
+          y: cy - 4,
+          width: xe - xs,
+          height: 8,
+          rx: 4,
+          fill: "var(--series-soft)",
+        });
         // 最初のコミットの印と日付
-        el("circle", { cx: xs, cy, r: 5, fill: "var(--series)", stroke: "#fff", "stroke-width": 2 });
+        el("circle", {
+          cx: xs,
+          cy,
+          r: 5,
+          fill: "var(--series)",
+          stroke: "#fff",
+          "stroke-width": 2,
+        });
         const startLabel = lane.end ? `開始 (〜${+lane.end.slice(5, 7)}月)` : "開始";
-        const placed = { "-1": [], "1": [], "-2": [], "2": [] };
+        const placed = { "-1": [], 1: [], "-2": [], 2: [] };
         const items = [[lane.start, startLabel, true], ...lane.events];
         for (const [d, label, isStart] of items) {
           const xx = x(d);
-          if (!isStart) el("circle", { cx: xx, cy, r: 5, fill: "var(--series)", stroke: "#fff", "stroke-width": 2 });
+          if (!isStart)
+            el("circle", {
+              cx: xx,
+              cy,
+              r: 5,
+              fill: "var(--series)",
+              stroke: "#fff",
+              "stroke-width": 2,
+            });
           // 上下 2 段のうち、前の文字と重ならない所に置く
           const probe = text(label, { x: 0, y: -100, "font-size": 14 });
           const w = probe.getComputedTextLength();
@@ -139,11 +235,22 @@
           const x0 = Math.min(xx - 6, W - w - 2);
           let slot = null;
           for (const s of ["-1", "1", "-2", "2"]) {
-            if (placed[s].every(([a, b]) => x0 > b + 10 || x0 + w < a - 10)) { slot = s; break; }
+            if (placed[s].every(([a, b]) => x0 > b + 10 || x0 + w < a - 10)) {
+              slot = s;
+              break;
+            }
           }
           placed[slot].push([x0, x0 + w]);
-          const dy = { "-1": -14, "1": 26, "-2": -34, "2": 46 }[slot];
-          if (Math.abs(+slot) === 2) el("line", { x1: xx, x2: xx, y1: cy + Math.sign(+slot) * 6, y2: cy + dy + (slot === "2" ? -14 : 4), stroke: "var(--event)", "stroke-width": 1 });
+          const dy = { "-1": -14, 1: 26, "-2": -34, 2: 46 }[slot];
+          if (Math.abs(+slot) === 2)
+            el("line", {
+              x1: xx,
+              x2: xx,
+              y1: cy + Math.sign(+slot) * 6,
+              y2: cy + dy + (slot === "2" ? -14 : 4),
+              stroke: "var(--event)",
+              "stroke-width": 1,
+            });
           text(label, { x: x0, y: cy + dy, "font-size": 14, fill: "var(--text)" });
         }
       });
