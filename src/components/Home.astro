@@ -62,7 +62,7 @@ const projects = [
       </div>
     </section>
 
-    <section aria-labelledby="latest">
+    {articles.length > 0 && <section aria-labelledby="latest">
       <h2 id="latest">{t[8]}</h2>
       <div>
         <ul class="rows">
@@ -76,7 +76,7 @@ const projects = [
         </ul>
         <a class="more" href={route(locale, '/articles/')}>{t[9]}</a>
       </div>
-    </section>
+    </section>}
 
     <p class="support"><a href="https://github.com/sponsors/SH11235">{h.support}</a></p>
   </main>

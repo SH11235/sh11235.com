@@ -21,7 +21,7 @@ test("root uses explicit language before the first supported browser locale", ()
 test("build output has reciprocal locale links and localized lastmod, not fallback articles", () => {
   const sitemap = readFileSync("dist/sitemap-0.xml", "utf8");
   for (const lang of locales) {
-    for (const path of ["/", "/articles/", "/articles/shogi-project-map/"]) {
+    for (const path of ["/", "/articles/"]) {
       const url = route(lang, path);
       const html = readFileSync(`dist${url}index.html`, "utf8");
       assert.ok(html.includes(`<html lang="${lang}"`), url);
@@ -42,7 +42,6 @@ test("build output has reciprocal locale links and localized lastmod, not fallba
           `${url} sitemap alternate ${peer}`,
         );
       }
-      if (path.endsWith("shogi-project-map/")) assert.match(entry, /<lastmod>2026-12-21/);
     }
     if (lang !== "ja")
       assert.equal(existsSync(`dist/${lang}/articles/denryusen7/index.html`), false);
@@ -53,6 +52,7 @@ test("build output has reciprocal locale links and localized lastmod, not fallba
     .split("<url>")
     .find((item) => item.startsWith("<loc>https://sh11235.com/articles/denryusen7/</loc>"));
   assert.ok(jpOnlyEntry);
+  assert.match(jpOnlyEntry, /<lastmod>2026-12-18/);
   assert.doesNotMatch(jpOnlyEntry, /hreflang=/);
   assert.doesNotMatch(readFileSync("dist/rss.xml", "utf8"), /zh-CN|zh-TW|\/en\/articles/);
 });

@@ -1,9 +1,11 @@
 ---
+import { getCollection } from 'astro:content';
 import '../styles/global.css';
 import { labels, languageNames, type Locale } from '../i18n/ui';
-import { locales, route } from '../i18n/locales.mjs';
+import { articleRoute, locales, route } from '../i18n/locales.mjs';
 const locale: Locale = Astro.props.locale ?? 'ja';
 const t = labels[locale];
+const hasArticles = (await getCollection('articles', ({ data, id }) => articleRoute(id).locale === locale && (import.meta.env.DEV || !data.draft))).length > 0;
 const googleFonts = 'https://fonts.googleapis.com/css2?display=swap&family=';
 const chinese = { 'zh-CN': 'SC', 'zh-TW': 'TC' }[locale as string];
 // Shippori Mincho B1 は中国語の漢字を一部しか持たず字形が混ざるため、中国語ページでは英数字だけを使う
@@ -83,7 +85,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
 <header class="site">
   <div class="mei"><a href={route(locale)}>SH11235</a></div>
   <nav>
-    <a href={route(locale, "/articles/")}>{t[1]}</a>
+    {hasArticles && <a href={route(locale, "/articles/")}>{t[1]}</a>}
     <a href="https://github.com/SH11235" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
   {Object.keys(alternates).length > 1 && <details class="locale-menu">
