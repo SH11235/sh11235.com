@@ -23,7 +23,6 @@ interface Props {
   alternates?: Partial<Record<Locale, string>>;
   title?: string;
   description?: string;
-  headline?: string;
   image?: string;
   ogType?: 'website' | 'article';
   publishedTime?: Date;
@@ -33,7 +32,6 @@ interface Props {
 const {
   title = `SH11235 — ${t[15]}`,
   description = t[4],
-  headline,
   image,
   ogType = 'website',
   publishedTime,
@@ -83,23 +81,29 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
 <body>
 
 <header class="site">
-  <div class="mei"><a href={route(locale)}>SH11235</a>{headline ? <h1>{headline}</h1> : <small>shogi software</small>}</div>
+  <div class="mei"><a href={route(locale)}>SH11235</a><small>shogi software</small></div>
   <nav>
     <a href={route(locale, "/shogi/")}>{t[1]}</a>
     <a href={route(locale, "/articles/")}>{t[2]}</a>
-    <a href="https://github.com/SH11235" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="gh" href="https://github.com/SH11235" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
-  {Object.keys(alternates).length > 1 && <nav aria-label={t[0]} class="locale-links">
+  {Object.keys(alternates).length > 1 && <details class="locale-menu">
+    <summary aria-label={`${t[0]}: ${languageNames[locale]}`}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg>
+      <span>{languageNames[locale]}</span>
+    </summary>
+    <nav aria-label={t[0]} class="locale-links">
     {Object.entries(alternates).map(([lang, path]) => <a lang={lang} hreflang={lang} href={path}
       data-locale-choice={lang} aria-current={lang === locale ? 'page' : undefined}>
       {languageNames[lang as Locale]}
     </a>)}
-  </nav>}
+    </nav>
+  </details>}
 </header>
 
 <slot />
 
-<footer>© SH11235 — <a href="https://github.com/SH11235/sh11235.com">{t[3]}</a> · <a href="/rss.xml">RSS</a></footer>
+<footer>© <a href="https://github.com/SH11235">SH11235</a> — <a href="https://github.com/SH11235/sh11235.com">{t[3]}</a> · <a href="/rss.xml">RSS</a></footer>
 
 </body>
 </html>
@@ -110,6 +114,15 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   try { preferred = localStorage.getItem('sh11235-locale'); } catch { /* preference optional */ }
   const next = homeRedirect(location.pathname, preferred, navigator.languages ?? [navigator.language]);
   if (next) location.replace(next + location.search + location.hash);
+  const menu = document.querySelector<HTMLDetailsElement>('.locale-menu');
+  document.addEventListener('click', (event) => {
+    if (menu && !menu.contains(event.target as Node)) menu.open = false;
+  });
+  menu?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !menu.open) return;
+    menu.open = false;
+    menu.querySelector('summary')?.focus();
+  });
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-locale-choice]')) {
     link.addEventListener('click', (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
@@ -118,11 +131,17 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   }
 </script>
 <style>
-  header.site:has(.locale-links) { flex-wrap: wrap; }
-  header.site .locale-links { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin-top: .4rem; }
-  header.site .locale-links a { margin: 0; padding-block: .15rem; }
+  .locale-menu { position: relative; font-size: 13px; color: var(--mute); }
+  .locale-menu summary { display: flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; list-style: none; }
+  .locale-menu summary::-webkit-details-marker { display: none; }
+  .locale-menu summary:hover, .locale-menu[open] summary { color: var(--ink); }
+  .locale-menu summary:focus-visible { outline: 2px solid var(--shu); outline-offset: 3px; }
+  header.site .locale-links { position: absolute; right: 0; top: calc(100% + 6px); display: grid; min-width: 132px; padding: 6px 0; background: var(--paper); border: 1px solid var(--faint); box-shadow: 0 8px 24px rgba(38, 34, 28, .12); }
+  header.site .locale-links a { margin: 0; padding: 9px 16px; font-size: 14px; }
+  .locale-links [aria-current='page'] { color: var(--shu); }
   @media (max-width: 720px) {
-    header.site .locale-links { grid-column: 1 / -1; grid-row: 3; }
+    .locale-menu { grid-column: 3; grid-row: 1; }
+    .locale-menu summary { min-width: 32px; justify-content: flex-end; }
+    .locale-menu summary span { display: none; }
   }
-  .locale-links [aria-current='page'] { text-decoration: underline; text-underline-offset: .2em; }
 </style>

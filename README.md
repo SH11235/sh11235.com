@@ -1,13 +1,13 @@
 # sh11235.com
 
-SH11235 のホームページ。将棋関連の自作ソフトウェア (rshogi / CSA 対局インフラ / ラム将棋 / tatara / nnue-lab) をドリルダウン相関図で一瞥できる。
+SH11235 のホームページ。将棋関連の自作ソフトウェア (rshogi / CSA 対局インフラ / ラム将棋 / tatara / nnue-lab) と記事への入口。
 
 Astro の静的出力を Cloudflare Workers (static assets) で配信する。
 
 ## 構成
 
-- `src/pages/index.astro` — トップ (相関図 + 一瞥カード)
-- `src/components/Drilldown.astro` — ドリルダウン相関図 (全体 → rshogi crates → tools パイプライン)。vanilla JS + SVG、スプリング遷移
+- `src/pages/index.astro` — トップ (`src/components/Home.astro`)
+- `src/components/MoveStory.astro` — `/shogi/` の「RAMU の一手ができるまで」。実際の一手から探索・評価・学習・対局評価へたどる図 (静的 SVG)
 - `src/content/articles/*.md` — 記事。frontmatter (`title` / `date` / `updated?` / `description?` / `ogImage?`) 付き markdown を置いて push すると一覧と詳細ページが生成される
 - `src/styles/global.css` — デザイントークン (胡粉白 / 墨 / 黄楊 / 朱) と全スタイル
 

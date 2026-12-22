@@ -7,22 +7,22 @@ const copy = [["An open-source USI shogi engine in Rust, with bitboards, alpha�
 const copyIndex = locale === "en" ? 0 : locale === "zh-CN" ? 1 : 2;
 const infrastructure = {ja:"対局インフラ",en:"Match infrastructure","zh-CN":"对弈基础设施","zh-TW":"對弈基礎設施"}[locale];
 import Base from '../layouts/Base.astro';
-import Drilldown from './Drilldown.astro';
+import MoveStory from './MoveStory.astro';
 ---
-<Base locale={locale} headline={t[15]}>
+<Base locale={locale} title={`${t[9]} — SH11235`} description={t[10]}>
 
-<div class="stage">
-  <div class="stage-inner">
-    <Drilldown locale={locale} />
-  </div>
-</div>
+<main class="making">
+  <h1>{t[9]}</h1>
+  <p>{t[10]}</p>
+  <MoveStory locale={locale} />
+</main>
 
 <section class="apps" id="apps">
   <h2>{t[16]}</h2>
   <div class="cards">
     <article class="card" id="card-engine"><h3><svg class="cico" viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M12 5 L7 12 M7 12 L5 19 M7 12 L10 19 M17 12 L15 19"/><path class="sh" d="M12 5 L17 12 L19 19"/><circle class="dt" cx="12" cy="5" r="1.4"/><circle class="dt" cx="7" cy="12" r="1.4"/><circle class="dt" cx="17" cy="12" r="1.4"/><circle class="dt" cx="5" cy="19" r="1.4"/><circle class="dt" cx="10" cy="19" r="1.4"/><circle class="dt" cx="15" cy="19" r="1.4"/><circle class="sf" cx="19" cy="19" r="1.6"/></svg><a href="https://github.com/SH11235/rshogi">rshogi</a></h3>
       <span class="repo"><a href="https://github.com/SH11235/rshogi">SH11235/rshogi</a></span>
-      <p>{locale === 'ja' ? <>Rust 製 USI 将棋エンジン。ビットボード、Alpha-Beta 探索、NNUE 評価関数、Lazy SMP。教師生成・定跡・分析用の CLI ツール 58 本を同梱。</> : copy[0][copyIndex]}</p></article>
+      <p>{locale === 'ja' ? <>Rust 製 USI 将棋エンジン。ビットボード、Alpha-Beta 探索、NNUE 評価関数、Lazy SMP。教師生成・定跡・分析用の CLI ツールを同梱。</> : copy[0][copyIndex]}</p></article>
     <article class="card" id="card-csa"><h3><svg class="cico" viewBox="0 0 24 24" aria-hidden="true"><circle class="ln" cx="5" cy="12" r="2.3"/><circle class="ln" cx="19" cy="12" r="2.3"/><path class="ln" d="M7.5 12 L16.5 12"/><path class="sf" d="M12 10.3 L13.7 12 L12 13.7 L10.3 12 Z"/></svg><a href="https://github.com/SH11235/rshogi/tree/main/crates">{infrastructure}</a></h3>
       <span class="repo"><a href="https://github.com/SH11235/rshogi/tree/main/crates">rshogi/crates/rshogi-csa-*</a></span>
       <p>{locale === 'ja' ? <>CSA プロトコルのクライアント・サーバー実装。サーバーは Cloudflare Workers + R2 で稼働中。クライアントは自前サーバーにも floodgate にも接続できる。</> : copy[1][copyIndex]}</p></article>
@@ -42,3 +42,13 @@ import Drilldown from './Drilldown.astro';
 </section>
 
 </Base>
+
+<style>
+  .making { max-width: 1000px; margin: 0 auto; padding: 24px 20px 56px; }
+  h1 { font-family: var(--mincho); font-size: 1.5rem; line-height: 1.5; text-wrap: balance; }
+  .making > p { margin-top: 6px; line-height: 1.8; }
+  @media (min-width: 760px) {
+    .making { padding: 56px 44px 80px; }
+    h1 { font-size: 2.2rem; }
+  }
+</style>

@@ -40,7 +40,7 @@ const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${S
 >
   <div class="article-wrap">
     <article class="prose" data-draft={article.data.draft ? 'true' : undefined}
-      data-copy={t[24]} data-copy-code={t[25]} data-copied={t[26]} data-copy-failed={t[27]}>
+      data-copy={t[21]} data-copy-code={t[22]} data-copied={t[23]} data-copy-failed={t[24]}>
       <a class="backlink" href={route(locale,"/articles/")}>← {t[2]}</a>
       {import.meta.env.DEV && article.data.draft && <DraftEditor slug={article.id} />}
       <h1>{article.data.title}</h1>

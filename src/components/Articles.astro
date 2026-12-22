@@ -12,7 +12,7 @@ const articles = (await getCollection('articles', ({ data, id }) => articleRoute
 const fmt = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 ---
-<Base locale={locale} title={t[2] + " — SH11235"} description={t[23]}>
+<Base locale={locale} title={t[2] + " — SH11235"} description={t[20]}>
   <div class="alist">
     <h1>{t[2]}</h1>
     {articles.length === 0 && <p class="empty">{t[14]}</p>}
