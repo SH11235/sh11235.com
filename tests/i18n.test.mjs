@@ -21,7 +21,7 @@ test("root uses explicit language before the first supported browser locale", ()
 test("build output has reciprocal locale links and localized lastmod, not fallback articles", () => {
   const sitemap = readFileSync("dist/sitemap-0.xml", "utf8");
   for (const lang of locales) {
-    for (const path of ["/", "/shogi/", "/articles/", "/articles/shogi-project-map/"]) {
+    for (const path of ["/", "/articles/", "/articles/shogi-project-map/"]) {
       const url = route(lang, path);
       const html = readFileSync(`dist${url}index.html`, "utf8");
       assert.ok(html.includes(`<html lang="${lang}"`), url);

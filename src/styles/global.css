@@ -98,12 +98,6 @@ header.site .mei {
 header.site .mei a {
   text-decoration: none;
 }
-header.site .mei small {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  color: var(--mute);
-  margin-left: 14px;
-}
 header.site > nav {
   margin-left: auto;
 }
@@ -129,10 +123,6 @@ header.site nav a {
     display: contents;
     font-size: 17px;
   }
-  header.site .mei small,
-  header.site nav .gh {
-    display: none;
-  }
   header.site > nav {
     grid-column: 2;
     grid-row: 1;
@@ -155,95 +145,6 @@ header.site nav a:focus-visible {
 }
 header.site nav a:active {
   opacity: 0.55;
-}
-
-/* ── 作っているもの ── */
-section.apps {
-  max-width: 1000px;
-  margin: 26px auto 0;
-  padding: 0 clamp(20px, 5.5vw, 44px) 70px;
-}
-section.apps h2 {
-  font-family: var(--mincho);
-  font-size: 22px;
-  border-bottom: 1px solid var(--ink);
-  padding-bottom: 12px;
-  margin-bottom: 30px;
-}
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 34px;
-}
-@media (max-width: 900px) {
-  .cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (max-width: 600px) {
-  .cards {
-    grid-template-columns: 1fr;
-  }
-}
-.card h3 {
-  font-family: var(--mincho);
-  font-size: 18px;
-  letter-spacing: 0.1em;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.cico {
-  width: 22px;
-  height: 22px;
-  flex: none;
-}
-.cico .ln {
-  stroke: var(--ink);
-  stroke-width: 1.3;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.cico .sh {
-  stroke: var(--shu);
-  stroke-width: 1.3;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.cico .dt {
-  fill: var(--ink);
-}
-.cico .sf {
-  fill: var(--shu);
-}
-.card h3 a {
-  text-decoration: none;
-}
-.card h3 a:hover {
-  color: var(--shu);
-}
-.card .repo {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--mute);
-  display: block;
-  margin: 3px 0 9px;
-}
-.card .repo a {
-  color: inherit;
-  text-decoration: none;
-}
-.card .repo a:hover {
-  color: var(--shu);
-  text-decoration: underline;
-}
-.card p {
-  font-size: 13.5px;
-}
-.card:target h3 {
-  color: var(--shu);
 }
 
 /* ── 記事 ──

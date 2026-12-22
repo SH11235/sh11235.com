@@ -6,7 +6,7 @@ description: "How the tools for play, search and training fit together."
 
 ## Play and spectate
 
-Play in the browser with [Ramu Shogi](https://ramu-shogi.sh11235.com/). [How RAMU makes a move](/en/shogi/) shows what each piece of software does in a real game.
+Play in the browser with [Ramu Shogi](https://ramu-shogi.sh11235.com/).
 
 ## The engine and its training tools
 

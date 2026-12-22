@@ -12,16 +12,16 @@ const articles = (await getCollection('articles', ({ data, id }) => articleRoute
 const fmt = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 ---
-<Base locale={locale} title={t[2] + " — SH11235"} description={t[20]}>
+<Base locale={locale} title={t[1] + " — SH11235"} description={t[17]}>
   <div class="alist">
-    <h1>{t[2]}</h1>
-    {articles.length === 0 && <p class="empty">{t[14]}</p>}
+    <h1>{t[1]}</h1>
+    {articles.length === 0 && <p class="empty">{t[11]}</p>}
     <ul>
       {articles.map((a) => (
         <li>
           <span class="d">{fmt(a.data.date)}</span>
           <a href={route(locale,`/articles/${articleRoute(a.id).slug}/`)}>{a.data.title}</a>
-          {a.data.draft && <span class="draft-badge">{t[13]}</span>}
+          {a.data.draft && <span class="draft-badge">{t[10]}</span>}
         </li>
       ))}
     </ul>

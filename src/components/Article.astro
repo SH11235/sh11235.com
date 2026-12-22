@@ -40,22 +40,22 @@ const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${S
 >
   <div class="article-wrap">
     <article class="prose" data-draft={article.data.draft ? 'true' : undefined}
-      data-copy={t[21]} data-copy-code={t[22]} data-copied={t[23]} data-copy-failed={t[24]}>
-      <a class="backlink" href={route(locale,"/articles/")}>← {t[2]}</a>
+      data-copy={t[18]} data-copy-code={t[19]} data-copied={t[20]} data-copy-failed={t[21]}>
+      <a class="backlink" href={route(locale,"/articles/")}>← {t[1]}</a>
       {import.meta.env.DEV && article.data.draft && <DraftEditor slug={article.id} />}
       <h1>{article.data.title}</h1>
       <div class="meta">{fmt}</div>
       <Content />
       <nav class="article-nav">
         {older ? <a href={route(locale,`/articles/${articleRoute(older.id).slug}/`)}>← {older.data.title}</a> : <span />}
-        <a href={route(locale,"/articles/")}>{t[12]}</a>
+        <a href={route(locale,"/articles/")}>{t[9]}</a>
         {newer ? <a href={route(locale,`/articles/${articleRoute(newer.id).slug}/`)}>{newer.data.title} →</a> : <span />}
       </nav>
     </article>
     {toc.length > 0 && (
-      <nav class="toc" aria-label={t[17]}>
+      <nav class="toc" aria-label={t[14]}>
         <div class="toc-inner">
-          <div class="toc-title">{t[17]}</div>
+          <div class="toc-title">{t[14]}</div>
           <ul>
             {toc.map((h) => (
               <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
@@ -65,8 +65,8 @@ const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${S
       </nav>
     )}
   </div>
-  <dialog id="lightbox" aria-label={t[18]}>
-    <button type="button" class="lightbox-close">{t[19]}</button>
+  <dialog id="lightbox" aria-label={t[15]}>
+    <button type="button" class="lightbox-close">{t[16]}</button>
     <img alt="" />
   </dialog>
   <script>

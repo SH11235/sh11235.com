@@ -23,58 +23,58 @@ const projects = [
   { name: 'nnue-lab', text: h.nnueLab, href: 'https://nnue-lab.sh11235.com/t/sh11235' },
 ];
 ---
-<Base locale={locale} title="SH11235" description={t[4]}>
+<Base locale={locale} title="SH11235" description={t[3]}>
   <main class="home">
-    <div class="hero">
-      <div class="intro">
-        <h1>{t[4]}</h1>
-        <p class="result">{locale === 'ja' ? <a href="/articles/denryusen7/">{t[8]}</a> : t[8]}</p>
-        <a class="play" href="https://ramu-shogi.sh11235.com/play">{t[6]}</a>
-        <p class="note">{h.playNote}</p>
-      </div>
-      <figure>
-        <Image src={board} alt={h.boardAlt} width={668} height={668} loading="eager" fetchpriority="high" />
-        <figcaption><a href="https://ramu-shogi.sh11235.com/studies/93e9bdba-c080-411c-85d7-a0b2f255e7a6">{h.boardCaption}</a></figcaption>
-      </figure>
-    </div>
+    <h1>SH11235</h1>
+    <p class="lead">{t[3]}</p>
 
-    <section aria-labelledby="pc">
-      <h2 id="pc">{t[5]}</h2>
+    <section aria-labelledby="projects">
+      <h2 id="projects">{t[13]}</h2>
       <div>
+        <h3>{t[12]}</h3>
+        <div class="feature">
+          <Image src={board} alt={h.boardAlt} width={480} height={480} loading="eager" />
+          <div>
+            <strong>{t[6]}</strong>
+            <p>{h.app}</p>
+            <p class="result">{locale === 'ja' ? <a href="/articles/denryusen7/">{t[7]}</a> : t[7]}</p>
+          </div>
+          <div class="start">
+            <a class="play" href="https://ramu-shogi.sh11235.com/play">{t[5]}</a>
+            <p class="note">{h.playNote}</p>
+          </div>
+        </div>
+
+        <h4>{t[4]}</h4>
         <ul class="rows">
           {products.map((item) => <li><a href={item.href}>
             <strong>{item.name}<small>{item.tag}</small></strong><span>{item.text}</span>
           </a></li>)}
         </ul>
         {h.setup && <a class="more" href="/articles/ramu-shogihome-setup/">{h.setup}</a>}
-      </div>
-    </section>
 
-    <section aria-labelledby="projects">
-      <h2 id="projects">{t[16]}</h2>
-      <div>
+        <h4>{h.tools}</h4>
         <ul class="rows">
           {projects.map((item) => <li><a href={item.href}>
             <strong>{item.name}</strong><span>{item.text}</span>
           </a></li>)}
         </ul>
-        <a class="more" href={route(locale, '/shogi/')}>{t[9]}</a>
       </div>
     </section>
 
     <section aria-labelledby="latest">
-      <h2 id="latest">{t[11]}</h2>
+      <h2 id="latest">{t[8]}</h2>
       <div>
         <ul class="rows">
           {articles.map((article) => {
             const date = article.data.date.toISOString().slice(0, 10);
             return <li><a href={route(locale, `/articles/${articleRoute(article.id).slug}/`)}>
               <time datetime={date}>{date}</time>
-              <span class="title">{article.data.title}{article.data.draft && <span class="draft-badge">{t[13]}</span>}</span>
+              <span class="title">{article.data.title}{article.data.draft && <span class="draft-badge">{t[10]}</span>}</span>
             </a></li>;
           })}
         </ul>
-        <a class="more" href={route(locale, '/articles/')}>{t[12]}</a>
+        <a class="more" href={route(locale, '/articles/')}>{t[9]}</a>
       </div>
     </section>
 
@@ -83,37 +83,47 @@ const projects = [
 </Base>
 
 <style>
-  .home { max-width: 1000px; margin: 0 auto; padding: 24px 20px 48px; line-height: 1.7; }
-  .hero { display: grid; gap: 28px; }
-  h1, h2, strong, .title { font-family: var(--mincho); font-weight: 600; }
-  h1 { font-size: 1.6rem; line-height: 1.5; word-break: auto-phrase; text-wrap: balance; }
-  .result { margin-top: 10px; font-size: .94rem; }
-  .play { display: block; margin-top: 20px; padding: 13px 28px; background: var(--shu); color: #fff; font-weight: 500; text-align: center; text-decoration: none; border-radius: 6px; }
+  .home { max-width: 1000px; margin: 0 auto; padding: 28px 20px 48px; line-height: 1.7; }
+  h1, h2, h3, strong, .title { font-family: var(--mincho); font-weight: 600; }
+  h1 { font-size: 1.9rem; line-height: 1.4; letter-spacing: .06em; }
+  section { margin-top: 40px; }
+  h2 { padding-bottom: 6px; font-size: 1.3rem; border-bottom: 1px solid var(--ink); }
+  h3 { margin-top: 18px; font-size: 1.2rem; }
+  .lead { margin-top: 6px; }
+  h4 { margin-top: 28px; font-size: .88rem; font-weight: 500; color: var(--mute); }
+  .feature { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px 16px; margin-top: 10px; }
+  .feature img { display: block; width: 100%; height: auto; }
+  .feature p { font-size: .92rem; }
+  .feature .result { margin-top: 4px; font-size: .86rem; }
+  .start { grid-column: 1 / -1; }
+  .play { display: block; padding: 11px 28px; background: var(--shu); color: #fff; font-weight: 500; text-align: center; text-decoration: none; border-radius: 6px; }
   .play:hover { background: #9c3024; }
-  .note { margin-top: 8px; font-size: .86rem; color: var(--mute); }
-  figure img { display: block; width: 100%; height: auto; }
-  figcaption { margin-top: 8px; font-size: .82rem; color: var(--mute); }
-  section { display: grid; gap: 8px; margin-top: 48px; }
-  h2 { font-size: 1.25rem; }
-  .rows { list-style: none; border-top: 1px solid var(--ink); }
-  .rows a { display: grid; gap: 2px; padding: 14px 0; border-bottom: 1px solid var(--faint); text-decoration: none; }
+  .feature .note { margin-top: 6px; font-size: .84rem; color: var(--mute); }
+  .rows { list-style: none; }
+  .rows a { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--faint); text-decoration: none; }
   .rows a:hover :is(strong, .title) { color: var(--shu); }
   strong { font-size: 1.1rem; }
   strong small { margin-left: 10px; font-family: var(--sans); font-size: .8rem; font-weight: 400; color: var(--mute); }
   .rows a > span { font-size: .92rem; }
   .rows a > .title { font-size: 1.02rem; line-height: 1.6; }
   time { font-family: var(--mono); font-size: .8rem; color: var(--mute); }
-  .result a, .more, figcaption a, .support a { text-underline-offset: .25em; text-decoration-thickness: 1px; }
+  .result a, .more, .support a { text-underline-offset: .25em; text-decoration-thickness: 1px; }
   .more { display: inline-block; margin-top: 8px; padding: 8px 0; font-size: .92rem; }
-  .support { margin-top: 48px; }
+  .support { margin-top: 40px; }
   .home a:hover:not(.play) { color: var(--shu); }
 
   @media (min-width: 760px) {
     .home { padding: 56px 44px 80px; }
-    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 56px; align-items: center; }
-    h1 { font-size: 2.1rem; }
-    .play { display: inline-block; margin-top: 28px; }
-    section { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; margin-top: 64px; }
+    h1 { font-size: 2.4rem; }
+    section { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; margin-top: 56px; }
+    h2 { border: 0; }
+    section > div { padding-top: 14px; border-top: 1px solid var(--ink); }
+    h3 { margin-top: 0; }
+    .feature { grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 16px 28px; }
+    .feature img { grid-row: 1 / 3; }
+    .start { grid-column: 2; }
+    .play { display: inline-block; }
+    h4 { margin-top: 36px; }
     .support { margin-left: 232px; }
   }
 </style>
