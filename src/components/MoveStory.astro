@@ -98,7 +98,7 @@ const ratings = [
           {layers.flat().map((n) => <circle class="neuron" cx={n.x} cy={n.y} r="13" />)}
         </svg>}
         {i === 4 && <figure>
-          <svg viewBox="0 0 668 350" role="img" aria-label={`${s.chart}: ${ratings.map((r, k) => `${s.points[k]} ${r.label}`).join(', ')}`}>
+          <svg viewBox="0 0 668 350" role="img" aria-label={`${s.chart}: ${ratings.map((r, k) => `${s.points[k]} ${r.label}${r.error ? ` ±${r.error}` : ''}`).join(', ')}`}>
             <path class="axis" d="M20 290 H648" />
             <polyline class="line" points={ratings.map((r) => `${r.x},${ratingY(r.value)}`).join(' ')} />
             {ratings.map((r, k) => <g>
@@ -129,7 +129,7 @@ const ratings = [
   .text a { font-weight: 500; text-underline-offset: .25em; text-decoration-thickness: 1px; }
   .text a:hover { color: var(--shu); }
   .text span { margin-left: 10px; color: var(--mute); font-size: .92rem; }
-  svg { display: block; width: 100%; height: auto; }
+  .figure > svg, figure > svg { display: block; width: 100%; height: auto; }
   .chosen, .ring, .branch path, .link, .axis, .line, .error { fill: none; }
   .chosen { stroke: var(--shu); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1 15; }
   .ring { stroke: var(--shu); stroke-width: 6; }
@@ -148,7 +148,7 @@ const ratings = [
   .neuron { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
   .axis { stroke: #b9b2a6; stroke-width: 1.5; }
   .line { stroke: var(--shu); stroke-width: 4; stroke-linejoin: round; }
-  .error { stroke: var(--shu); stroke-width: 4; opacity: .4; }
+  .error { stroke: var(--shu); stroke-width: 4; opacity: .7; }
   .dot { fill: var(--shu); stroke: var(--paper); stroke-width: 4; }
   .value { font-family: var(--sans); font-size: 30px; font-weight: 500; fill: var(--ink); }
   .when { font-family: var(--sans); font-size: 25px; fill: var(--mute); }

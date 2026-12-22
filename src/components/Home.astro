@@ -28,7 +28,7 @@ const projects = [
     <div class="hero">
       <div class="intro">
         <h1>{t[4]}</h1>
-        <p class="result"><a href="/articles/denryusen7/">{t[8]}</a></p>
+        <p class="result">{locale === 'ja' ? <a href="/articles/denryusen7/">{t[8]}</a> : t[8]}</p>
         <a class="play" href="https://ramu-shogi.sh11235.com/play">{t[6]}</a>
         <p class="note">{h.playNote}</p>
       </div>
@@ -100,8 +100,8 @@ const projects = [
   .rows a:hover :is(strong, .title) { color: var(--shu); }
   strong { font-size: 1.1rem; }
   strong small { margin-left: 10px; font-family: var(--sans); font-size: .8rem; font-weight: 400; color: var(--mute); }
-  .rows span { font-size: .92rem; }
-  .rows .title { font-size: 1.02rem; line-height: 1.6; }
+  .rows a > span { font-size: .92rem; }
+  .rows a > .title { font-size: 1.02rem; line-height: 1.6; }
   time { font-family: var(--mono); font-size: .8rem; color: var(--mute); }
   .result a, .more, figcaption a, .support a { text-underline-offset: .25em; text-decoration-thickness: 1px; }
   .more { display: inline-block; margin-top: 8px; padding: 8px 0; font-size: .92rem; }
