@@ -1,0 +1,8 @@
+{
+  "name": "sh11235-com-http-redirect",
+  "compatibility_date": "2026-07-20",
+  "main": "http-redirect.mjs",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "http://sh11235.com/*", "zone_name": "sh11235.com" }],
+}

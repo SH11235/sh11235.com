@@ -1,18 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { homeRedirect, articleRoute, locales, route } from "../src/i18n/locales.mjs";
+import { articleRoute, locales, route } from "../src/i18n/locales.mjs";
 
-test("root uses explicit language before the first supported browser locale", () => {
-  assert.equal(homeRedirect("/", "ja", ["en-US"]), undefined);
-  assert.equal(homeRedirect("/", "en", ["ja"]), "/en/");
-  assert.equal(homeRedirect("/", "invalid", ["fr-FR", "zh-HK"]), "/zh-TW/");
-  assert.equal(homeRedirect("/", null, ["zh-Hans-TW"]), "/zh-CN/");
-  assert.equal(homeRedirect("/", null, ["zh", "ja"]), "/zh-CN/");
-  assert.equal(homeRedirect("/", null, ["fr"]), undefined);
-  assert.equal(homeRedirect("/", null, ["ja-JP", "en"]), undefined);
-  assert.equal(homeRedirect("/articles/denryusen7/", "en", ["en"]), undefined);
-  assert.equal(homeRedirect("/en/", "ja", ["ja"]), undefined);
+test("article routes normalize locale case and Windows separators", () => {
   for (const id of ["zh-tw/shogi-project-map", "zh-TW\\shogi-project-map"]) {
     assert.deepEqual(articleRoute(id), { locale: "zh-TW", slug: "shogi-project-map" });
   }
@@ -24,9 +15,11 @@ test("build output has reciprocal locale links and localized lastmod, not fallba
     for (const path of ["/", "/articles/"]) {
       const url = route(lang, path);
       const html = readFileSync(`dist${url}index.html`, "utf8");
+      assert.doesNotMatch(html, /navigator\.languages?|sh11235-locale|location\.replace\(/, url);
       assert.ok(html.includes(`<html lang="${lang}"`), url);
       assert.ok(html.includes(`rel="canonical" href="https://sh11235.com${url}"`), url);
       for (const peer of locales) {
+        assert.ok(html.includes(`hreflang="${peer}" href="${route(peer, path)}"`), url);
         assert.ok(
           html.includes(`hreflang="${peer}" href="https://sh11235.com${route(peer, path)}"`),
           url,
