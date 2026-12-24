@@ -95,7 +95,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     </summary>
     <nav aria-label={t[0]} class="locale-links">
     {Object.entries(alternates).map(([lang, path]) => <a lang={lang} hreflang={lang} href={path}
-      data-locale-choice={lang} aria-current={lang === locale ? 'page' : undefined}>
+      aria-current={lang === locale ? 'page' : undefined}>
       {languageNames[lang as Locale]}
     </a>)}
     </nav>
@@ -110,11 +110,6 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
 </html>
 
 <script>
-  import { homeRedirect } from '../i18n/locales.mjs';
-  let preferred;
-  try { preferred = localStorage.getItem('sh11235-locale'); } catch { /* preference optional */ }
-  const next = homeRedirect(location.pathname, preferred, navigator.languages ?? [navigator.language]);
-  if (next) location.replace(next + location.search + location.hash);
   const menu = document.querySelector<HTMLDetailsElement>('.locale-menu');
   document.addEventListener('click', (event) => {
     if (menu && !menu.contains(event.target as Node)) menu.open = false;
@@ -124,12 +119,6 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     menu.open = false;
     menu.querySelector('summary')?.focus();
   });
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-locale-choice]')) {
-    link.addEventListener('click', (event) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
-      try { localStorage.setItem('sh11235-locale', link.dataset.localeChoice ?? 'ja'); } catch { /* preference optional */ }
-    });
-  }
 </script>
 <style>
   .locale-menu { position: relative; font-size: 13px; color: var(--mute); }
