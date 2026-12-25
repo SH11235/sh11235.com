@@ -1,7 +1,10 @@
-# push / PR で fmt+lint (vp check) と Astro build を検証する。デプロイは deploy.yml が担う
+# main への push と PR で fmt+lint (vp check)・Astro build・テストを検証する。デプロイは deploy.yml が担う。
+# push を main に限るのは、PR のある branch へ push すると push と pull_request の両方が起動し、
+# 同じ commit を二重に検証することになるため
 name: ci
 on:
   push:
+    branches: [main]
   pull_request:
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
