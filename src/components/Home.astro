@@ -25,7 +25,7 @@ const projects = [
 ---
 <Base locale={locale} title={siteName(locale)} description={t[3]}>
   <main class="home">
-    <h1>SH11235</h1>
+    <h1>{locale === 'ja' ? <>フィボ<span class="account">（SH11235）</span></> : <>Fibo<span class="account"> (SH11235)</span></>}</h1>
     <p class="lead">{t[3]}</p>
 
     <section aria-labelledby="projects">
@@ -83,6 +83,7 @@ const projects = [
 </Base>
 
 <style>
+  h1 .account { font-size: .6em; color: var(--mute); }
   .home { max-width: 1000px; margin: 0 auto; padding: 28px 20px 48px; line-height: 1.7; }
   h1, h2, h3, strong, .title { font-family: var(--mincho); font-weight: 600; }
   h1 { font-size: 1.9rem; line-height: 1.4; letter-spacing: .06em; }
