@@ -139,9 +139,9 @@ Windows なら、[ShogiMultiAgent](https://github.com/yaneurao/ShogiMultiAgent) 
 - **DL 系**: ディープラーニングの大きなモデルを、GPU で動かします。[dlshogi](https://github.com/TadaoYamaoka/DeepLearningShogi) が代表的です。
 
 どちらも、学習には NVIDIA の GPU と、教師データを置くための大きなディスク（目安としては始めるだけなら1TB、色々実験を重ねるなら4TB以上がお勧めです）が要ります。
-tatara は学習がとても速いので、ディスクの読み込み（IO）が律速になる、つまり読み込みの遅さで学習全体の速さが決まってしまうことがあります。それを避けるために、SSD が必要になることもあります。
 最初に試すなら、相対的に必要な計算資源が少ない NNUE 系がおすすめです（GPU、高いですよね...）。
 私が作った tatara によって、従来は数週間から1ヵ月かかっていた本格学習が、数日程度でできるようになっています。
+tatara は学習がとても速いので、ディスクの読み込み（IO）が律速になる、つまり読み込みの遅さで学習全体の速さが決まってしまうことがあります。それを避けるために、SSD が必要になることもあります。
 興味がある方はこちらの記事も見てください。
 [将棋 NNUE の今のベスト（Threat 特徴つき LayerStacks）の構成と学習条件](https://sh11235.com/articles/nnue-threat-layerstacks-2026-12/)
 
