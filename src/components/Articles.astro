@@ -1,5 +1,5 @@
 ---
-import { labels } from '../i18n/ui';
+import { labels, siteName } from '../i18n/ui';
 import { articleRoute, route } from '../i18n/locales.mjs';
 const locale = Astro.props.locale as keyof typeof labels;
 const t = labels[locale];
@@ -12,7 +12,7 @@ const articles = (await getCollection('articles', ({ data, id }) => articleRoute
 const fmt = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 ---
-<Base locale={locale} title={t[1] + " — SH11235"} description={t[17]}>
+<Base locale={locale} title={`${t[1]} — ${siteName(locale)}`} description={t[17]}>
   <div class="alist">
     <h1>{t[1]}</h1>
     {articles.length === 0 && <p class="empty">{t[11]}</p>}

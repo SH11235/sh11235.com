@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { labels } from '../i18n/ui';
+import { labels, siteName } from '../i18n/ui';
 import { route, articleRoute } from '../i18n/locales.mjs';
 import DraftEditor from './DraftEditor.astro';
 import { render } from 'astro:content';
@@ -30,7 +30,7 @@ const fmt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${S
 <Base
   locale={locale}
   alternates={alternates}
-  title={`${article.data.title} — SH11235`}
+  title={`${article.data.title} — ${siteName(locale)}`}
   description={article.data.description ?? article.data.title}
   image={article.data.ogImage}
   ogType="article"

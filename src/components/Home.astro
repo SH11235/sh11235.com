@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import board from '../assets/home-board.webp';
 import { home } from '../i18n/home';
 import { articleRoute, route } from '../i18n/locales.mjs';
-import { labels, type Locale } from '../i18n/ui';
+import { labels, siteName, type Locale } from '../i18n/ui';
 import Base from '../layouts/Base.astro';
 
 const locale: Locale = Astro.props.locale;
@@ -23,7 +23,7 @@ const projects = [
   { name: 'nnue-lab', text: h.nnueLab, href: 'https://nnue-lab.sh11235.com/t/sh11235' },
 ];
 ---
-<Base locale={locale} title="SH11235" description={t[3]}>
+<Base locale={locale} title={siteName(locale)} description={t[3]}>
   <main class="home">
     <h1>SH11235</h1>
     <p class="lead">{t[3]}</p>

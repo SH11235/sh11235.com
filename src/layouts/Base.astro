@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import '../styles/global.css';
-import { labels, languageNames, type Locale } from '../i18n/ui';
+import { labels, languageNames, siteName, type Locale } from '../i18n/ui';
 import { articleRoute, locales, route } from '../i18n/locales.mjs';
 const locale: Locale = Astro.props.locale ?? 'ja';
 const t = labels[locale];
@@ -32,7 +32,7 @@ interface Props {
   jsonLd?: Record<string, unknown>;
 }
 const {
-  title = 'SH11235',
+  title = siteName(locale),
   description = t[3],
   image,
   ogType = 'website',
@@ -83,7 +83,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
 <body>
 
 <header class="site">
-  <div class="mei"><a href={route(locale)}>SH11235</a></div>
+  <div class="mei"><a href={route(locale)}>{locale === 'ja' ? <>フィボ<span class="account">（SH11235）</span></> : 'SH11235'}</a></div>
   <nav>
     {hasArticles && <a href={route(locale, "/articles/")}>{t[1]}</a>}
     <a href="https://github.com/SH11235" target="_blank" rel="noopener">GitHub ↗</a>
@@ -121,6 +121,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   });
 </script>
 <style>
+  .mei .account { font-size: .72em; color: var(--mute); }
   .locale-menu { position: relative; font-size: 13px; color: var(--mute); }
   .locale-menu summary { display: flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; list-style: none; }
   .locale-menu summary::-webkit-details-marker { display: none; }

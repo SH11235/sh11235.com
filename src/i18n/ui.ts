@@ -103,3 +103,5 @@ export const languageNames = {
   "zh-CN": "简体中文",
   "zh-TW": "繁體中文",
 } as const;
+
+export const siteName = (locale: Locale) => (locale === 'ja' ? 'フィボ（SH11235）' : 'SH11235');
