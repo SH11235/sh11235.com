@@ -139,6 +139,7 @@ Windows なら、[ShogiMultiAgent](https://github.com/yaneurao/ShogiMultiAgent) 
 - **DL 系**: ディープラーニングの大きなモデルを、GPU で動かします。[dlshogi](https://github.com/TadaoYamaoka/DeepLearningShogi) が代表的です。
 
 どちらも、学習には NVIDIA の GPU と、教師データを置くための大きなディスク（目安としては始めるだけなら1TB、色々実験を重ねるなら4TB以上がお勧めです）が要ります。
+ディスクは HDD ではなく SSD がお勧めです。学習中は教師データを読み込み続けるので、読み込みが遅いと GPU が待たされて、学習に時間がかかります。
 最初に試すなら、相対的に必要な計算資源が少ない NNUE 系がおすすめです（GPU、高いですよね...）。
 私が作った tatara によって、従来は数週間から1ヵ月かかっていた本格学習が、数日程度でできるようになっています。
 興味がある方はこちらの記事も見てください。
