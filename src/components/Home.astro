@@ -40,14 +40,14 @@ const projects = [
             <p class="result">{locale === 'ja' ? <a href="/articles/denryusen7/">{t[7]}</a> : t[7]}</p>
           </div>
           <div class="start">
-            <a class="play" href="https://ramu-shogi.sh11235.com/play">{t[5]}</a>
+            <a class="play" href="https://ramu-shogi.sh11235.com/play" target="_blank" rel="noopener">{t[5]}</a>
             <p class="note">{h.playNote}</p>
           </div>
         </div>
 
         <h4>{t[4]}</h4>
         <ul class="rows">
-          {products.map((item) => <li><a href={item.href}>
+          {products.map((item) => <li><a href={item.href} target="_blank" rel="noopener">
             <strong>{item.name}<small>{item.tag}</small></strong><span>{item.text}</span>
           </a></li>)}
         </ul>
@@ -55,7 +55,7 @@ const projects = [
 
         <h4>{h.tools}</h4>
         <ul class="rows">
-          {projects.map((item) => <li><a href={item.href}>
+          {projects.map((item) => <li><a href={item.href} target="_blank" rel="noopener">
             <strong>{item.name}</strong><span>{item.text}</span>
           </a></li>)}
         </ul>
@@ -78,7 +78,7 @@ const projects = [
       </div>
     </section>}
 
-    <p class="support"><a href="https://github.com/sponsors/SH11235">{h.support}</a></p>
+    <p class="support"><a href="https://github.com/sponsors/SH11235" target="_blank" rel="noopener">{h.support}</a></p>
   </main>
 </Base>
 
