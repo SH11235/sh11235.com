@@ -5,6 +5,7 @@ import { articleRoute, route } from "./src/i18n/locales.mjs";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 import { draftEditorPlugin } from "./src/markdown/draft-editor.mjs";
+import { externalLinks } from "./src/markdown/external-links.mjs";
 import { urlEmbeds } from "./src/markdown/url-embeds.mjs";
 
 // 記事 URL → 最後に本文を直した日。content collection は config からは読めないので frontmatter を直接読む
@@ -65,6 +66,7 @@ export default defineConfig({
           config.markdown.processor.options.mdastPlugins.push(
             urlEmbeds(new URL("content/articles/", config.srcDir)),
           );
+          config.markdown.processor.options.hastPlugins.push(externalLinks(config.site));
         },
       },
     },

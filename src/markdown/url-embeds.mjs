@@ -90,7 +90,7 @@ export function urlEmbeds(articlesDir) {
         }
         return {
           type: "html",
-          value: `<details class="x-post"><summary>@${url.pathname.split("/")[1]} の投稿</summary><a href="${href}">X で開く</a><blockquote class="twitter-tweet" data-align="center"><a href="${href}">${href}</a></blockquote></details>`,
+          value: `<details class="x-post"><summary>@${url.pathname.split("/")[1]} の投稿</summary><a href="${href}" target="_blank" rel="noopener">X で開く</a><blockquote class="twitter-tweet" data-align="center"><a href="${href}">${href}</a></blockquote></details>`,
         };
       }
 
