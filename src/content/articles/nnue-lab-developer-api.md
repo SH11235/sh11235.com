@@ -1,6 +1,7 @@
 ---
 title: nnue-lab に API token と remote MCP を追加した
 date: 2026-08-22
+updated: 2026-12-31
 description: NNUE 実験管理アプリ nnue-lab に、公開 API と API token・公開ガイド・remote MCP server を追加しました
 ogImage: /images/nnue-lab-developer-api-og.png
 ---
@@ -43,11 +44,11 @@ curl -H "Authorization: Bearer ${NNUE_LAB_TOKEN}" \
 skill.md と MCP について補足します。どちらも使うかどうかは任意です。
 
 - **skill.md** はただの markdown 手順書です。AI agent に読ませると、agent が curl を組み立てて API を叩けるようになります。主要 endpoint の curl 例をカバーします
-- **MCP** はプロトコル統合で、agent が型付き tool を直接呼びます。実験の一覧・詳細・学習履歴の取得、複数実験の比較、lineage (継続学習の親子関係) の取得と、メタデータの更新ができます
+- **MCP** はプロトコル統合で、agent が型付き tool を直接呼びます。実験の一覧・詳細・学習履歴の取得、複数実験の比較、lineage (継続学習の親子関係) の取得に加えて、実験の登録とメタデータの更新ができます
 
 機能としては skill.md (curl) だけですべて足りていて、MCP は必須ではありません。MCP の利点は使い勝手です — agent が curl を組み立てる代わりに定型の tool を呼ぶのでパラメータの間違いが起きにくく、シェルを実行できない環境の agent でも使えます。token の面では、curl 経由でも token を環境変数から参照すれば、curl コマンド自体に平文を埋め込まずに済みます。MCP では client が設定に従って Authorization header を付けるため、通常の MCP tool 呼び出しで agent が token をコマンドや prompt に埋め込む必要がありません。対話的に実験を眺める用途なら MCP、スクリプトに組み込む自動アップロードなら curl、と使い分けるのが実用的です。
 
-どちらか一方を選ぶ必要はありません。実験の参照・比較やメタデータ更新には型付き tool を呼べる MCP が便利で、アップロードなど現時点で MCP が対応していない操作やスクリプトへの組み込みには skill.md (curl) が使えます。Coding Agent から継続的に nnue-lab を利用するなら、両方を登録しておくのがおすすめです。
+どちらか一方を選ぶ必要はありません。実験の参照・比較・登録やメタデータ更新には型付き tool を呼べる MCP が便利で、NNUE ファイルのアップロードなど MCP が対応していない操作やスクリプトへの組み込みには skill.md (curl) が使えます。Coding Agent から継続的に nnue-lab を利用するなら、両方を登録しておくのがおすすめです。
 
 ## token を発行する
 
@@ -109,6 +110,7 @@ MCP で接続すると、agent に「先週の実験と loss を比較して」�
 - `get_experiment_history`: 学習履歴 (loss / accuracy の推移) の取得
 - `compare_experiments`: 複数実験 (最大 10 件) の学習履歴の比較
 - `get_lineage`: 継続学習の親子関係チェーンの取得
+- `create_experiment`: 実験 (`experiment.json`) の登録 (書き込み token のみ)
 - `update_experiment_metadata`: 名前・タグ・メモ等の更新 (書き込み token のみ)
 
 私の公開実験や自分の過去実験データを参照させて、次の実験計画を練るというような使い方が出来ます。`experiment.json` に記録された学習条件や commit、実行 command まで確認できるため、過去の実験を具体的な条件まで掘り下げられます。
